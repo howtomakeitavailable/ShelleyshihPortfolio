@@ -86,7 +86,7 @@ const RESUME_DATA = Object.freeze({
 
   profile: {
     name: "Shelley Shih",
-    altName: "Kai-Hsuan Shih",
+    altName: "石愷萱",
     role: "使用者體驗與服務設計",
     location: "臺北市",
     summary: [
