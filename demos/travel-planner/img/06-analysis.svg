@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="1190" viewBox="0 0 820 1190"><title>Wireframe 06 — Trip detail: Analysis tab</title><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#757575"/></marker></defs><rect width="100%" height="100%" fill="#FFFFFF"/><text x="40" y="46" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#1F1F1F" font-weight="bold" text-anchor="start">Wireframe 06 — Trip detail: Analysis tab</text>
+<text x="40" y="68" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#757575" font-weight="normal" text-anchor="start">Low-fidelity · group trip (solo trips hide two cards) · scroll shown at full length · reflects AnalysisTabContent</text>
+<rect x="40" y="102" width="376" height="1056" rx="28" fill="#F2F2F2" stroke="#757575" stroke-width="1.5"/>
+<rect x="48" y="110" width="360" height="1040" rx="20" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+<text x="66" y="128" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#757575" font-weight="bold" text-anchor="start">9:41</text>
+<rect x="358" y="120" width="30" height="10" rx="3" fill="#E0E0E0" stroke="#BDBDBD" stroke-width="1"/>
+<rect x="48" y="138" width="360" height="112" rx="0" fill="#424242" stroke="#424242" stroke-width="1"/>
+<text x="66" y="160" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#BDBDBD" font-weight="bold" text-anchor="start">‹ Back</text>
+<rect x="66" y="170" width="28" height="22" rx="4" fill="#757575" stroke="#757575" stroke-width="1"/>
+<text x="80" y="185" font-family="Helvetica, Arial, sans-serif" font-size="8" fill="#FFFFFF" font-weight="normal" text-anchor="middle">flag</text>
+<text x="66" y="214" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#FFFFFF" font-weight="bold" text-anchor="start">Trip name</text>
+<text x="66" y="234" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#BDBDBD" font-weight="normal" text-anchor="start">Country · N people · start → end</text>
+<rect x="48" y="250" width="360" height="40" rx="0" fill="#1F1F1F" stroke="#1F1F1F" stroke-width="1"/>
+<text x="93.0" y="274" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#757575" font-weight="bold" text-anchor="middle">Wish list</text>
+<text x="183.0" y="274" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#757575" font-weight="bold" text-anchor="middle">Expenses</text>
+<text x="273.0" y="274" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#757575" font-weight="bold" text-anchor="middle">Records</text>
+<text x="363.0" y="274" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#FFFFFF" font-weight="bold" text-anchor="middle">Analysis</text>
+<rect x="341.0" y="282" width="44" height="2.5" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<rect x="240" y="1094" width="154" height="34" rx="17" fill="#FFFFFF" stroke="#424242" stroke-width="1.5"/>
+<text x="317" y="1115" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#424242" font-weight="bold" text-anchor="middle">1 JPY ≈ 0.00 TWD</text>
+<rect x="62.0" y="304" width="162.0" height="62" rx="10" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+<text x="74.0" y="326" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#757575" font-weight="normal" text-anchor="start">Total spent (TWD)</text>
+<text x="74.0" y="350" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1F1F1F" font-weight="bold" text-anchor="start">TWD 00,000</text>
+<rect x="232.0" y="304" width="162.0" height="62" rx="10" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+<text x="244.0" y="326" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#757575" font-weight="normal" text-anchor="start">Number of expenses</text>
+<text x="244.0" y="350" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1F1F1F" font-weight="bold" text-anchor="start">n items</text>
+<rect x="62.0" y="374" width="162.0" height="62" rx="10" fill="#FFFFFF" stroke="#757575" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="74.0" y="396" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#757575" font-weight="normal" text-anchor="start">Shared cost per person</text>
+<text x="74.0" y="420" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1F1F1F" font-weight="bold" text-anchor="start">TWD 00,000</text>
+<rect x="232.0" y="374" width="162.0" height="62" rx="10" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+<text x="244.0" y="396" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#757575" font-weight="normal" text-anchor="start">Exchanged in total</text>
+<text x="244.0" y="420" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1F1F1F" font-weight="bold" text-anchor="start">TWD 00,000</text>
+<rect x="62.0" y="444" width="162.0" height="62" rx="10" fill="#FFFFFF" stroke="#757575" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="74.0" y="466" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#757575" font-weight="normal" text-anchor="start">Personal spending</text>
+<text x="74.0" y="490" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1F1F1F" font-weight="bold" text-anchor="start">TWD 00,000</text>
+<rect x="232.0" y="444" width="162.0" height="62" rx="10" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+<text x="244.0" y="466" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#757575" font-weight="normal" text-anchor="start">Wish completion</text>
+<text x="244.0" y="490" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1F1F1F" font-weight="bold" text-anchor="start">00%</text>
+<circle cx="426" cy="334" r="10" fill="#1F1F1F" stroke="#1F1F1F" stroke-width="1"/>
+<text x="426" y="338" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#FFFFFF" font-weight="bold" text-anchor="middle">1</text>
+<circle cx="426" cy="474" r="10" fill="#1F1F1F" stroke="#1F1F1F" stroke-width="1"/>
+<text x="426" y="478" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#FFFFFF" font-weight="bold" text-anchor="middle">2</text>
+<rect x="62" y="524" width="332" height="200" rx="10" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+<text x="76" y="548" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1F1F1F" font-weight="bold" text-anchor="start">Spending by category</text>
+<text x="76" y="580" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#757575" font-weight="normal" text-anchor="start">Food</text>
+<rect x="144" y="570" width="200" height="12" rx="6" fill="#F2F2F2" stroke="#E0E0E0" stroke-width="1"/>
+<rect x="144" y="570" width="84.0" height="12" rx="6" fill="#757575" stroke="#757575" stroke-width="1"/>
+<text x="380" y="580" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#757575" font-weight="normal" text-anchor="end">00%</text>
+<text x="76" y="610" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#757575" font-weight="normal" text-anchor="start">Transport</text>
+<rect x="144" y="600" width="200" height="12" rx="6" fill="#F2F2F2" stroke="#E0E0E0" stroke-width="1"/>
+<rect x="144" y="600" width="48.0" height="12" rx="6" fill="#757575" stroke="#757575" stroke-width="1"/>
+<text x="380" y="610" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#757575" font-weight="normal" text-anchor="end">00%</text>
+<text x="76" y="640" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#757575" font-weight="normal" text-anchor="start">Stay</text>
+<rect x="144" y="630" width="200" height="12" rx="6" fill="#F2F2F2" stroke="#E0E0E0" stroke-width="1"/>
+<rect x="144" y="630" width="36.0" height="12" rx="6" fill="#757575" stroke="#757575" stroke-width="1"/>
+<text x="380" y="640" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#757575" font-weight="normal" text-anchor="end">00%</text>
+<text x="76" y="670" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#757575" font-weight="normal" text-anchor="start">Shopping</text>
+<rect x="144" y="660" width="200" height="12" rx="6" fill="#F2F2F2" stroke="#E0E0E0" stroke-width="1"/>
+<rect x="144" y="660" width="20.0" height="12" rx="6" fill="#757575" stroke="#757575" stroke-width="1"/>
+<text x="380" y="670" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#757575" font-weight="normal" text-anchor="end">00%</text>
+<text x="76" y="700" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#757575" font-weight="normal" text-anchor="start">Other</text>
+<rect x="144" y="690" width="200" height="12" rx="6" fill="#F2F2F2" stroke="#E0E0E0" stroke-width="1"/>
+<rect x="144" y="690" width="12.0" height="12" rx="6" fill="#757575" stroke="#757575" stroke-width="1"/>
+<text x="380" y="700" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#757575" font-weight="normal" text-anchor="end">00%</text>
+<text x="76" y="716" font-family="Helvetica, Arial, sans-serif" font-size="8" fill="#BDBDBD" font-weight="normal" text-anchor="start" font-style="italic">bar lengths are placeholders</text>
+<circle cx="426" cy="548" r="10" fill="#1F1F1F" stroke="#1F1F1F" stroke-width="1"/>
+<text x="426" y="552" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#FFFFFF" font-weight="bold" text-anchor="middle">3</text>
+<rect x="62" y="736" width="332" height="70" rx="10" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+<text x="76" y="760" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1F1F1F" font-weight="bold" text-anchor="start">Wish completion</text>
+<rect x="76" y="770" width="304" height="10" rx="5" fill="#F2F2F2" stroke="#E0E0E0" stroke-width="1"/>
+<rect x="76" y="770" width="167.20000000000002" height="10" rx="5" fill="#757575" stroke="#757575" stroke-width="1"/>
+<text x="76" y="798" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#757575" font-weight="normal" text-anchor="start">n / n items done</text>
+<rect x="62" y="818" width="332" height="110" rx="10" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+<text x="76" y="842" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1F1F1F" font-weight="bold" text-anchor="start">Trip moods</text>
+<circle cx="86" cy="864" r="7" fill="#E0E0E0" stroke="#BDBDBD" stroke-width="1"/>
+<rect x="104" y="858" width="207.0" height="12" rx="6" fill="#BDBDBD" stroke="#BDBDBD" stroke-width="1"/>
+<text x="380" y="868" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#757575" font-weight="normal" text-anchor="end">n times</text>
+<circle cx="86" cy="886" r="7" fill="#E0E0E0" stroke="#BDBDBD" stroke-width="1"/>
+<rect x="104" y="880" width="126.50000000000001" height="12" rx="6" fill="#BDBDBD" stroke="#BDBDBD" stroke-width="1"/>
+<text x="380" y="890" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#757575" font-weight="normal" text-anchor="end">n times</text>
+<circle cx="86" cy="908" r="7" fill="#E0E0E0" stroke="#BDBDBD" stroke-width="1"/>
+<rect x="104" y="902" width="69.0" height="12" rx="6" fill="#BDBDBD" stroke="#BDBDBD" stroke-width="1"/>
+<text x="380" y="912" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#757575" font-weight="normal" text-anchor="end">n times</text>
+<circle cx="426" cy="778" r="10" fill="#1F1F1F" stroke="#1F1F1F" stroke-width="1"/>
+<text x="426" y="782" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#FFFFFF" font-weight="bold" text-anchor="middle">4</text>
+<rect x="62" y="940" width="332" height="118" rx="10" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+<text x="76" y="964" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1F1F1F" font-weight="bold" text-anchor="start">Export data</text>
+<rect x="76" y="976" width="304" height="32" rx="8" fill="#424242" stroke="#424242" stroke-width="1"/>
+<text x="228.0" y="997" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#FFFFFF" font-weight="bold" text-anchor="middle">Export expenses CSV (opens in Excel)</text>
+<rect x="76" y="1016" width="304" height="32" rx="8" fill="#424242" stroke="#424242" stroke-width="1"/>
+<text x="228.0" y="1037" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#FFFFFF" font-weight="bold" text-anchor="middle">Back up this trip (JSON)</text>
+<circle cx="426" cy="1000" r="10" fill="#1F1F1F" stroke="#1F1F1F" stroke-width="1"/>
+<text x="426" y="1004" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#FFFFFF" font-weight="bold" text-anchor="middle">5</text>
+<text x="450" y="130" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#757575" font-weight="bold" text-anchor="start">ANNOTATIONS</text>
+<circle cx="460" cy="154" r="10" fill="#1F1F1F" stroke="#1F1F1F" stroke-width="1"/>
+<text x="460" y="158" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#FFFFFF" font-weight="bold" text-anchor="middle">1</text>
+<text x="478" y="158" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1F1F1F" font-weight="bold" text-anchor="start">Headline numbers</text>
+<text x="478" y="174" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#424242" font-weight="normal" text-anchor="start">Total spent here is the sum of all</text>
+<text x="478" y="190" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#424242" font-weight="normal" text-anchor="start">expenses in TWD (full shared bills),</text>
+<text x="478" y="206" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#424242" font-weight="normal" text-anchor="start">not 'my share' as on the Expenses tab.</text>
+<text x="478" y="222" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#424242" font-weight="normal" text-anchor="start">Plus count of expenses, TWD exchanged.</text>
+<circle cx="460" cy="250" r="10" fill="#1F1F1F" stroke="#1F1F1F" stroke-width="1"/>
+<text x="460" y="254" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#FFFFFF" font-weight="bold" text-anchor="middle">2</text>
+<text x="478" y="254" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1F1F1F" font-weight="bold" text-anchor="start">Group-only cards (dashed)</text>
+<text x="478" y="270" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#424242" font-weight="normal" text-anchor="start">Shared cost per person and personal</text>
+<text x="478" y="286" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#424242" font-weight="normal" text-anchor="start">spending appear only on group trips;</text>
+<text x="478" y="302" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#424242" font-weight="normal" text-anchor="start">solo trips show 4 cards.</text>
+<circle cx="460" cy="330" r="10" fill="#1F1F1F" stroke="#1F1F1F" stroke-width="1"/>
+<text x="460" y="334" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#FFFFFF" font-weight="bold" text-anchor="middle">3</text>
+<text x="478" y="334" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1F1F1F" font-weight="bold" text-anchor="start">Spending by category</text>
+<text x="478" y="350" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#424242" font-weight="normal" text-anchor="start">Horizontal bars, % of total TWD,</text>
+<text x="478" y="366" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#424242" font-weight="normal" text-anchor="start">largest first. Hidden if no expenses.</text>
+<circle cx="460" cy="394" r="10" fill="#1F1F1F" stroke="#1F1F1F" stroke-width="1"/>
+<text x="460" y="398" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#FFFFFF" font-weight="bold" text-anchor="middle">4</text>
+<text x="478" y="398" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1F1F1F" font-weight="bold" text-anchor="start">Wish completion + moods</text>
+<text x="478" y="414" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#424242" font-weight="normal" text-anchor="start">Progress bar of ticked wish items.</text>
+<text x="478" y="430" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#424242" font-weight="normal" text-anchor="start">Mood tally counts the mood chosen</text>
+<text x="478" y="446" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#424242" font-weight="normal" text-anchor="start">on each diary entry.</text>
+<circle cx="460" cy="474" r="10" fill="#1F1F1F" stroke="#1F1F1F" stroke-width="1"/>
+<text x="460" y="478" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#FFFFFF" font-weight="bold" text-anchor="middle">5</text>
+<text x="478" y="478" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1F1F1F" font-weight="bold" text-anchor="start">Export</text>
+<text x="478" y="494" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#424242" font-weight="normal" text-anchor="start">CSV of expenses + exchange log via</text>
+<text x="478" y="510" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#424242" font-weight="normal" text-anchor="start">the Android share sheet.</text>
+<text x="478" y="526" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#424242" font-weight="normal" text-anchor="start">'Back up this trip' copies and shares</text>
+<text x="478" y="542" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#424242" font-weight="normal" text-anchor="start">JSON of all trips, not just this one.</text></svg>

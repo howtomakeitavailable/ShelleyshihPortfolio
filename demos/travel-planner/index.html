@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trip Planner 旅遊記帳 App — 線框圖與使用流程</title>
+  <style>
+    /* 獨立 Demo 頁：不依賴作品集的 style.css；純 CSS 切換（radio），沒有腳本、沒有自動輪播 */
+    :root {
+      --bg: #FAFAF9; --surface: #FFFFFF; --text: #1C1C1A; --muted: #6B6B66; --border: #E4E4E0; --accent: #1F4E3D;
+      --font: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      --mono: "JetBrains Mono", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      display: grid; grid-template-columns: 240px minmax(0, 1fr); height: 100vh;
+      background: var(--bg); color: var(--text); font-family: var(--font);
+    }
+    .nav { border-right: 1px solid var(--border); padding: 24px 16px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+    .nav h1 { font-size: 17px; margin: 0 0 4px; }
+    .nav p { font-size: 12px; color: var(--muted); margin: 0 0 14px; line-height: 1.6; }
+    .nav label {
+      display: block; padding: 8px 12px; border: 1px solid var(--border); border-radius: 4px;
+      background: var(--surface); font-size: 14px; cursor: pointer;
+    }
+    .nav label span { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-right: 6px; }
+    .nav label:hover { border-color: var(--text); }
+    input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
+    .stage { overflow: auto; padding: 24px 32px; }
+    figure { display: none; margin: 0; }
+    figure img { display: block; width: 100%; max-width: 980px; height: auto; background: #fff; border: 1px solid var(--border); border-radius: 6px; }
+    figcaption { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    /* 選取狀態 */
+    #s1:checked ~ .nav [for="s1"], #s2:checked ~ .nav [for="s2"], #s3:checked ~ .nav [for="s3"], #s4:checked ~ .nav [for="s4"],
+    #s5:checked ~ .nav [for="s5"], #s6:checked ~ .nav [for="s6"], #s7:checked ~ .nav [for="s7"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+    #s1:checked ~ .nav [for="s1"] span, #s2:checked ~ .nav [for="s2"] span, #s3:checked ~ .nav [for="s3"] span, #s4:checked ~ .nav [for="s4"] span,
+    #s5:checked ~ .nav [for="s5"] span, #s6:checked ~ .nav [for="s6"] span, #s7:checked ~ .nav [for="s7"] span { color: inherit; }
+    #s1:checked ~ .stage .f1, #s2:checked ~ .stage .f2, #s3:checked ~ .stage .f3, #s4:checked ~ .stage .f4,
+    #s5:checked ~ .stage .f5, #s6:checked ~ .stage .f6, #s7:checked ~ .stage .f7 { display: block; }
+    #s1:focus-visible ~ .nav [for="s1"], #s2:focus-visible ~ .nav [for="s2"], #s3:focus-visible ~ .nav [for="s3"], #s4:focus-visible ~ .nav [for="s4"],
+    #s5:focus-visible ~ .nav [for="s5"], #s6:focus-visible ~ .nav [for="s6"], #s7:focus-visible ~ .nav [for="s7"] { outline: 2px solid var(--accent); outline-offset: 2px; }
+    @media (max-width: 720px) {
+      body { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+      .nav { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--border); padding: 12px; }
+      .nav h1, .nav p { width: 100%; }
+      .stage { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <input type="radio" name="screen" id="s1" checked>
+  <input type="radio" name="screen" id="s2">
+  <input type="radio" name="screen" id="s3">
+  <input type="radio" name="screen" id="s4">
+  <input type="radio" name="screen" id="s5">
+  <input type="radio" name="screen" id="s6">
+  <input type="radio" name="screen" id="s7">
+
+  <nav class="nav" aria-label="切換畫面">
+    <h1>Trip Planner</h1>
+    <p>Android 原型的低擬真線框圖，依實際程式畫面重建。點左側切換。</p>
+    <label for="s1"><span>01</span>首頁：旅程列表</label>
+    <label for="s2"><span>02</span>願望清單</label>
+    <label for="s3"><span>03</span>支出紀錄</label>
+    <label for="s4"><span>04</span>新增支出</label>
+    <label for="s5"><span>05</span>日記與相片</label>
+    <label for="s6"><span>06</span>支出分析</label>
+    <label for="s7"><span>07</span>使用流程</label>
+  </nav>
+
+  <main class="stage">
+    <figure class="f1"><figcaption>首頁：每趟旅程一張卡，顯示人數、清單、花費與日記數。</figcaption><img src="img/01-home.svg" alt="首頁線框圖：旅程列表與新增旅程按鈕，右側為功能標註"></figure>
+    <figure class="f2"><figcaption>願望清單：景點、美食、購物、重要資訊四個分頁，可勾選完成。</figcaption><img src="img/02-wish-list.svg" alt="願望清單線框圖：四個子分頁與可勾選的項目，右側為功能標註" loading="lazy"></figure>
+    <figure class="f3"><figcaption>支出紀錄：區分共同與個人花費，外幣自動換算台幣。</figcaption><img src="img/03-expenses.svg" alt="支出分頁線框圖：總額、共同／個人切換與支出列表，右側為功能標註" loading="lazy"></figure>
+    <figure class="f4"><figcaption>新增支出：付款方式、匯率依據、海外手續費與分攤人數。</figcaption><img src="img/04-expense-form.svg" alt="新增支出表單線框圖，右側為欄位標註" loading="lazy"></figure>
+    <figure class="f5"><figcaption>日記與相片：每天的照片以拍立得排列，可分享或存到相簿。</figcaption><img src="img/05-records.svg" alt="紀錄分頁線框圖：每日拍立得相片與分享按鈕，右側為功能標註" loading="lazy"></figure>
+    <figure class="f6"><figcaption>支出分析：總花費、分類比例、願望完成度，可匯出 CSV。</figcaption><img src="img/06-analysis.svg" alt="分析分頁線框圖：花費統計、分類長條圖與匯出按鈕，右側為功能標註" loading="lazy"></figure>
+    <figure class="f7"><figcaption>使用流程：從原型反推的記帳流程，虛線為程式中有但畫面還走不到的功能。</figcaption><img src="img/07-user-flow.svg" alt="旅遊記帳 App 使用流程圖" loading="lazy"></figure>
+  </main>
+</body>
+</html>

@@ -380,6 +380,10 @@ h1, h2, h3, h4 { margin: 0; line-height: var(--lh-tight); font-weight: 700; font
 p, ul, ol, dl, dd { margin: 0; }
 ul, ol { padding-left: 1.25em; }
 
+/* 列點文字區塊（resume-data.js 的陣列欄位） */
+.bullets { display: grid; gap: var(--space-1); padding-left: 1.25em; }
+.bullets li::marker { color: var(--text-muted); }
+
 a { color: inherit; text-underline-offset: 3px; }
 a:hover { color: var(--accent); }
 
@@ -828,6 +832,7 @@ main:focus { outline: none; }
   gap: var(--space-3);
   color: var(--text);
 }
+.hero__summary.bullets { gap: var(--space-1); }
 .hero__links {
   grid-column: 1 / -1;
   display: flex;
@@ -994,7 +999,7 @@ main:focus { outline: none; }
   font-weight: 400;
 }
 .case__body { grid-column: span 9; display: grid; gap: var(--space-2); }
-.case__body li + li { margin-top: var(--space-2); }
+.case__body li + li { margin-top: 0; }
 
 .result-table {
   width: 100%;
@@ -1209,7 +1214,8 @@ main:focus { outline: none; }
 .timeline__content { grid-column: span 9; display: grid; gap: var(--space-2); }
 .timeline__title { font-size: var(--fs-lg); }
 .timeline__org { font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--text-muted); }
-.timeline__list { color: var(--text); }
+.timeline__list { color: var(--text); list-style-type: disc; }
+.timeline__list li::marker { color: var(--text-muted); }
 .timeline__list li + li { margin-top: var(--space-1); }
 
 .subsection-title {
@@ -1263,6 +1269,7 @@ main:focus { outline: none; }
   transition: transform var(--duration) var(--ease);
 }
 .faq-item[open] .faq-item__q::after { transform: rotate(45deg); }
+.faq-item__a.bullets { padding-left: 1.25em; }
 .faq-item__a {
   padding: 0 0 var(--space-4);
   color: var(--text);

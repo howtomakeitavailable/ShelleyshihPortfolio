@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- 網站小圖示：深綠方塊＋白色 S（Swiss Grid 強調色 #1F4E3D）；深色瀏覽器分頁改用淺綠 -->
+  <style>
+    .bg { fill: #1F4E3D; }
+    .fg { fill: none; stroke: #FFFFFF; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #8FC1A9; }
+      .fg { stroke: #121211; }
+    }
+  </style>
+  <rect class="bg" x="1" y="1" width="30" height="30" rx="6"/>
+  <path class="fg" d="M21 10.5c-1.1-1.4-2.9-2-5-2-2.9 0-5 1.5-5 3.7 0 4.9 10.4 2.8 10.4 7.9 0 2.3-2.2 3.9-5.3 3.9-2.3 0-4.3-.8-5.4-2.4" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

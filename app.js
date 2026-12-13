@@ -78,6 +78,17 @@
     ]);
   }
 
+  /** 文字區塊：陣列顯示成列點，字串顯示成段落（resume-data.js 可任選其一） */
+  function hasText(value) {
+    return Array.isArray(value) ? value.length > 0 : Boolean(value);
+  }
+  function textBlock(value, className) {
+    if (Array.isArray(value)) {
+      return el("ul", { className: "bullets" + (className ? " " + className : "") }, value.map(function (t) { return el("li", null, t); }));
+    }
+    return el("p", { className: className || null }, value);
+  }
+
   function mount(selector, nodes) {
     const target = document.querySelector(selector);
     if (!target) return null;
@@ -269,7 +280,7 @@
       el("h1", { className: "hero__title", id: "hero-title" }, p.name),
       p.altName ? el("p", { className: "hero__alt" }, p.altName) : null,
       el("p", { className: "hero__role" }, p.role),
-      el("div", { className: "hero__summary" }, p.summary.map(function (para) { return el("p", null, para); })),
+      textBlock(p.summary, "hero__summary"),
       // 名片式版面才顯示的技能標籤（顯示與否由 style.css 依 data-page-layout 決定）
       data.skills && data.skills.length ? el("div", { className: "hero__skills" }, [
         el("p", { className: "hero__skills-label" }, data.ui.heroSkillsLabel),
@@ -365,7 +376,7 @@
       el("p", { className: "project-card__summary" }, proj.summary),
       // Bento 版面用的 Problem / Action / Result 摘要（其他版面由 style.css 隱藏）
       el("dl", { className: "project-card__par" }, [
-        el("dt", null, ui.parProblem), el("dd", null, proj.problem),
+        el("dt", null, ui.parProblem), el("dd", null, [].concat(proj.problem).join("；")),
         el("dt", null, ui.parAction), el("dd", null, proj.action[0] || ""),
         lead ? el("dt", null, ui.parResult) : null,
         lead ? el("dd", null, lead.value + " " + lead.metric + "：" + lead.note) : null
@@ -521,14 +532,14 @@
         })) : null
       ]),
       proj.demo ? caseBlock(ui.demo, renderDemo(proj.demo, ui, proj.title), true) : null,
-      caseBlock(ui.problem, el("p", null, proj.problem)),
-      caseBlock(ui.action, el("ol", null, proj.action.map(function (a) { return el("li", null, a); }))),
+      caseBlock(ui.problem, textBlock(proj.problem)),
+      caseBlock(ui.action, el("ol", { className: "bullets" }, proj.action.map(function (a) { return el("li", null, a); }))),
       proj.userFlow ? caseBlock(ui.userFlow, renderFlow(proj.userFlow, ui), true) : null,
       caseBlock(ui.result, resultTable),
       proj.limits && proj.limits.length
-        ? caseBlock(ui.limits, el("ul", null, proj.limits.map(function (l) { return el("li", null, l); })))
+        ? caseBlock(ui.limits, textBlock(proj.limits))
         : null,
-      proj.reflection ? caseBlock(ui.reflection, el("p", null, proj.reflection)) : null,
+      hasText(proj.reflection) ? caseBlock(ui.reflection, textBlock(proj.reflection)) : null,
       proj.links && proj.links.length
         ? caseBlock(ui.links,el("ul", { className: "tag-list" }, proj.links.map(function (l) {
             const a = createLink(l.url, l.label, "btn");
@@ -563,7 +574,7 @@
       el("div", { className: "timeline__content" }, [
         el("h3", { className: "timeline__title" }, title),
         el("p", { className: "timeline__org" }, org),
-        summary ? el("p", null, summary) : null,
+        hasText(summary) ? textBlock(summary) : null,
         list && list.length ? el("ul", { className: "timeline__list" }, list.map(function (t) { return el("li", null, t); })) : null
       ])
     ]);
@@ -623,7 +634,7 @@
       el("div", { className: "faq-list" }, data.faq.map(function (f) {
         return el("details", { className: "faq-item" }, [
           el("summary", { className: "faq-item__q" }, f.q),
-          el("p", { className: "faq-item__a" }, f.a)
+          textBlock(f.a, "faq-item__a")
         ]);
       }))
     ]);

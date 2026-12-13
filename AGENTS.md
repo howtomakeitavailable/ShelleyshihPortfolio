@@ -102,7 +102,7 @@ const RESUME_DATA = Object.freeze({
     altName: "",          // 選填：其他寫法的姓名
     role: "",             // 例如「資深產品設計師」
     location: "",         // 最多到城市層級
-    summary: [""],        // 白話自我介紹，每個元素一段
+    summary: [""],        // 白話自我介紹，每個元素一個列點
     links: [              // 僅限公開連結；display 為選填顯示文字
       { label: "Email",    url: "mailto:...", display: "" },
       { label: "LinkedIn", url: "https://..." },
@@ -137,7 +137,7 @@ const RESUME_DATA = Object.freeze({
       tags: [""],         // 同時作為篩選分類
       summary: "",        // 卡片上的一句話摘要
       cover: { src: "assets/...", alt: "" },   // 選填
-      problem: "",
+      problem: [""],      // 字串或陣列；陣列顯示為列點
       action: [""],
       demo: {             // 選填；null 代表不顯示。src 空字串時顯示「準備中」與 note
         src: "",          // https: 網址或 demos/xxx.html
@@ -153,7 +153,7 @@ const RESUME_DATA = Object.freeze({
       },
       result: [{ metric: "", value: "", note: "", evidence: "" }],
       limits: [""],       // 選填：還沒做到或尚未驗證的事
-      reflection: "",     // 選填：回顧
+      reflection: [""],   // 選填：回顧；字串或陣列
       links: [{ label: "", url: "" }]
     }
   ],
@@ -168,7 +168,7 @@ const RESUME_DATA = Object.freeze({
   ],
   languages: [""],
   faq: [
-    { q: "", a: "" }
+    { q: "", a: [""] }    // a 可為字串或陣列
   ],
   ui: {                   // 所有介面固定字（按鈕、標籤、無障礙文字）
     themeToggle: "切換深色／淺色模式",
@@ -236,6 +236,12 @@ const RESUME_DATA = Object.freeze({
 > ✅ `Figma｜在某電商平台建立 120+ 元件的設計系統，讓新頁面設計時間從 3 天縮短到 1 天`
 
 - 量化亮點（`highlights`）的每個數字都必須附上 `context`，說明比較基準與時間範圍。沒有基準的數字不得放上網站。
+
+### 2.3b 精簡列點（每個區塊 50 字內）
+
+- 畫面上每個獨立的文字區塊（自我介紹、各案例的 Problem／Action／Result 說明／還沒做到的事／回顧、Demo 說明、每段經歷、每列技能、每題 FAQ）**合計少於 50 字**（不計空白）。
+- 超過一句話的內容一律寫成陣列，由 `app.js` 顯示為列點；每點只講一件事。
+- 精簡時優先保留：數字、證據標示、取捨理由、限制。
 
 ### 2.4 結構化因果拆解（Problem ➔ Action ➔ Result）
 
@@ -508,3 +514,5 @@ function escapeHTML(str) {
 | 2026-12-13 | 新增 3.6「外觀與版面抽屜」：移除頁面頂部兩排切換列，改為右下角懸浮鈕＋右側 390px 抽屜；Token 新增 `--icon-size`、`--control-size`、`--drawer-w`、`--drawer-backdrop`；抽屜滑入列為 3.3 動態例外 | 頂部切換列佔用首屏，訪客一進來看不到 Hero 與指標 |
 | 2026-12-13 | 新增本機預覽工具 `預覽網站.cmd`、`tools/preview-server.mjs`（列於 1.1）；`file://` 開啟時站內 Demo 改顯示說明 | `file://` 下 sandbox iframe 無法讀取本機檔案，Boom 也無法改寫網址，Demo 會空白或出現 Unmatched Route |
 | 2026-12-13 | 新增 `.gitignore`（白名單模式，只放行網站檔案、`demos/`、`assets/` 與專案文件）、`.nojekyll`、`favicon.svg`、`上線步驟.md` | 準備以 GitHub Pages 公開；免費方案的儲存庫必須公開，原始素材與 App 原始碼不得進入儲存庫；`.nojekyll` 讓 `_expo/` 資料夾能被發布 |
+| 2026-12-13 | 新增 2.3b「精簡列點」：每個文字區塊少於 50 字、多句內容改為陣列列點；Schema 的 `profile.summary`、`projects[].problem`、`reflection`、`faq[].a` 可為陣列；`experience[].summary` 併入 `achievements` | 使用者回饋整體文字太多，招募者需要快速掃讀 |
+| 2026-12-13 | 案例順序改為代表作（PN、團訂飲料、妹妹作品集）→ 次要（互動小說、BoomAlbum）→ 旅遊記帳、招募系統；新增 `demos/travel-planner/`（Android 原型線框圖與使用流程的 SVG 瀏覽頁，純 CSS 切換、無腳本） | 旅遊記帳 App 無法在瀏覽器執行，改以線框圖呈現；SVG 已確認無腳本與外部連結 |
