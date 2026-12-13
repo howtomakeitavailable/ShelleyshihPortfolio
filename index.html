@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-theme="light" data-style="swiss" data-page-layout="classic">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data:; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'">
+  <meta name="color-scheme" content="light dark">
+  <title>Portfolio</title>
+  <meta name="description" content="">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="resume-data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-ui="skipToContent"></a>
+
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="site-header__brand" href="#top" data-slot="brand"></a>
+      <nav class="site-nav" data-slot="nav"></nav>
+      <button class="theme-toggle" type="button" data-slot="theme-toggle" aria-pressed="false"></button>
+    </div>
+  </header>
+
+  <main id="main" class="page" tabindex="-1">
+    <!-- 版面骨架：page__aside = 個人名片＋指標；page__main = 作品與其餘區塊。排法由 data-page-layout 決定 -->
+    <div class="page__aside">
+      <section id="top" class="hero" aria-labelledby="hero-title"></section>
+      <section id="highlights" class="section" aria-labelledby="highlights-title"></section>
+    </div>
+    <div class="page__main">
+      <section id="projects" class="section" aria-labelledby="projects-title"></section>
+      <section id="experience" class="section" aria-labelledby="experience-title"></section>
+      <section id="skills" class="section" aria-labelledby="skills-title"></section>
+      <section id="education" class="section" aria-labelledby="education-title"></section>
+      <section id="faq" class="section" aria-labelledby="faq-title"></section>
+    </div>
+  </main>
+
+  <footer id="contact" class="site-footer" aria-labelledby="contact-title"></footer>
+
+  <dialog class="case-dialog" id="case-dialog" aria-labelledby="case-dialog-title"></dialog>
+
+  <!-- 外觀與版面：右下角懸浮鈕 + 右側抽屜（Studio Inspector） -->
+  <button class="studio-fab" type="button" data-slot="studio-toggle" aria-haspopup="dialog" aria-controls="studio" aria-expanded="false"></button>
+  <dialog class="studio" id="studio" aria-labelledby="studio-title"></dialog>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>團訂飲料助手 — 作品集示範版</title>
+    <meta name="description" content="作品集示範版：轉盤、投票、訂單解析與分帳，未連線 AI。" />
+    <meta property="og:title" content="團訂飲料助手 — 作品集示範版" />
+    <meta property="og:description" content="作品集示範版：轉盤、投票、訂單解析與分帳，未連線 AI。" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // Portfolio sandbox: iframe has an opaque origin, so localStorage throws. Use in-memory storage instead.
+      (function () {
+        try { window.localStorage.getItem('x'); return; } catch (e) {}
+        var m = {};
+        var s = { getItem: function (k) { return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null; },
+          setItem: function (k, v) { m[k] = String(v); }, removeItem: function (k) { delete m[k]; },
+          clear: function () { m = {}; }, key: function (i) { return Object.keys(m)[i] || null; },
+          get length() { return Object.keys(m).length; } };
+        try { Object.defineProperty(window, 'localStorage', { value: s, configurable: true }); } catch (e) {}
+        try { Object.defineProperty(window, 'sessionStorage', { value: s, configurable: true }); } catch (e) {}
+      })();
+    </script>
+    <script defer src="./assets/index-KCJRikqQ.js"></script>
+    <link rel="stylesheet" href="./assets/index-DUprHXla.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
+

@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PN Price Dashboard v4 — Portfolio demo (sample data only)</title>
+<script src="xlsx.full.min.js"></script>
+<!-- ↑ Place xlsx.full.min.js in the same folder as this HTML file.
+     Download it from: https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js
+     Or get it from the SheetJS GitHub releases: https://github.com/SheetJS/sheetjs/releases
+     If your file is in a different location, update the src path above, e.g.:
+       src="../lib/xlsx.full.min.js"  or  src="C:/tools/xlsx.full.min.js" -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f4f3ef;color:#1a1a18;font-size:14px;line-height:1.5}
+:root{
+  --bg0:#f4f3ef;--bg1:#ffffff;--bg2:#eeece6;--bg3:#e5e3dc;
+  --bgsuc:#e8f3dc;--bgwarn:#faeeda;--bgdanger:#fbeaea;--bginfo:#e4eff9;--bgpurple:#eeedfb;
+  --tx1:#1a1a18;--tx2:#5f5e5a;--tx3:#888780;
+  --txsuc:#235e0a;--txwarn:#633806;--txdanger:#7a1f1f;--txinfo:#0b4494;--txpurple:#3c3489;
+  --bd3:rgba(0,0,0,0.1);--bd2:rgba(0,0,0,0.2);--bd1:rgba(0,0,0,0.35);
+  --r6:6px;--r10:10px;--r14:14px;--mono:'Courier New',monospace;
+  --shadow:0 1px 3px rgba(0,0,0,0.08);
+}
+@media(prefers-color-scheme:dark){
+  body{background:#181816;color:#e5e3d8}
+  :root{
+    --bg0:#181816;--bg1:#232320;--bg2:#2a2a27;--bg3:#323230;
+    --bgsuc:#152e05;--bgwarn:#3a2002;--bgdanger:#3e1212;--bginfo:#052240;--bgpurple:#1e1b4a;
+    --tx1:#e5e3d8;--tx2:#888780;--tx3:#5f5e5a;
+    --txsuc:#a3d46e;--txwarn:#f5c36a;--txdanger:#f0a0a0;--txinfo:#90bef0;--txpurple:#b0a8f4;
+    --bd3:rgba(255,255,255,0.08);--bd2:rgba(255,255,255,0.18);--bd1:rgba(255,255,255,0.3);
+    --shadow:0 1px 4px rgba(0,0,0,0.3);
+  }
+}
+.app{max-width:1300px;margin:0 auto;padding:1.5rem}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:8px;padding-bottom:1rem;border-bottom:0.5px solid var(--bd3)}
+.logo{display:flex;align-items:baseline;gap:10px}
+.logo h1{font-size:17px;font-weight:600;letter-spacing:-.01em;color:var(--tx1)}
+.logo .ver{font-size:11px;color:var(--tx3);background:var(--bg2);padding:2px 8px;border-radius:99px;border:0.5px solid var(--bd3)}
+.topbar-right{display:flex;gap:6px;align-items:center}
+#save-ind{font-size:11px;color:var(--tx3);min-width:120px;text-align:right}
+.sdot{width:6px;height:6px;border-radius:50%;background:#4d9922;display:inline-block;margin-right:4px;vertical-align:middle}
+.tabs{display:flex;gap:0;border-bottom:0.5px solid var(--bd3);margin-bottom:1.5rem;overflow-x:auto}
+.tab{padding:9px 16px;font-size:13px;font-weight:500;cursor:pointer;border:none;background:none;color:var(--tx3);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:color .12s}
+.tab.active{color:var(--tx1);border-bottom-color:var(--tx1)}
+.tab:hover:not(.active){color:var(--tx2)}
+.panel{display:none}.panel.active{display:block}
+.section{margin-bottom:1.75rem}
+.sec-title{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);margin-bottom:.6rem}
+.card{background:var(--bg1);border:0.5px solid var(--bd3);border-radius:var(--r14);padding:1.1rem 1.25rem;margin-bottom:.75rem;box-shadow:var(--shadow)}
+.inset{background:var(--bg2);border-radius:var(--r10);padding:.8rem 1rem;margin-bottom:.5rem}
+.inset-title{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);margin-bottom:.5rem}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.g6{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.lbl{font-size:11px;color:var(--tx2);margin-bottom:4px;display:block}
+input,select,textarea{font-size:13px;background:var(--bg1);color:var(--tx1);border:0.5px solid var(--bd2);border-radius:var(--r6);padding:7px 10px;outline:none;width:100%;transition:border-color .12s}
+input:focus,select:focus,textarea:focus{border-color:var(--bd1);box-shadow:0 0 0 3px var(--bd3)}
+textarea{resize:vertical;font-family:var(--mono);font-size:12px;line-height:1.6}
+.btn{padding:7px 14px;font-size:13px;font-weight:500;border:0.5px solid var(--bd2);border-radius:var(--r6);cursor:pointer;background:var(--bg1);color:var(--tx1);white-space:nowrap;transition:background .1s}
+.btn:hover{background:var(--bg2)}.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--tx1);color:var(--bg0);border-color:transparent}.btn.pri:hover{opacity:.87}
+.btn.sm{padding:4px 10px;font-size:12px}.btn.xs{padding:3px 8px;font-size:11px}
+.btn.warn{background:var(--bgwarn);color:var(--txwarn);border-color:transparent}
+.btn.ghost{background:transparent;border-color:var(--bd3);color:var(--tx2)}
+.ubox{border:1px dashed var(--bd2);border-radius:var(--r10);padding:1rem;text-align:center;cursor:pointer;position:relative;transition:background .15s}
+.ubox:hover{background:var(--bg2)}
+.ubox input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.ubox .un{font-size:13px;font-weight:500;color:var(--tx1);margin-bottom:3px}
+.ubox .ud{font-size:11px;color:var(--tx3)}
+.ubox.loaded{border-style:solid;border-color:#4d9922;background:var(--bgsuc)}.ubox.loaded .un{color:var(--txsuc)}
+.metric{background:var(--bg2);border-radius:var(--r10);padding:.8rem 1rem}
+.metric .ml{font-size:11px;color:var(--tx3);margin-bottom:2px}
+.metric .mv{font-size:20px;font-weight:600;color:var(--tx1);letter-spacing:-.01em}
+.metric .msub{font-size:11px;color:var(--tx3);margin-top:2px}
+.badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:99px;font-weight:600;white-space:nowrap;letter-spacing:.01em}
+.b-ms{background:var(--bginfo);color:var(--txinfo)}
+.b-mc{background:var(--bgpurple);color:var(--txpurple)}
+.b-ma{background:var(--bgsuc);color:var(--txsuc)}
+.b-old{background:var(--bg3);color:var(--tx2)}
+.b-cd{background:var(--bgsuc);color:var(--txsuc)}
+.b-hist{background:var(--bgwarn);color:var(--txwarn)}
+.b-nf{background:var(--bgdanger);color:var(--txdanger)}
+.b-na{background:var(--bg3);color:var(--tx3)}
+.b-std{background:#e8f3dc;color:#235e0a}
+.b-std2{background:#faeeda;color:#633806}
+.b-na01{background:#1a1a18;color:#f4f3ef}
+.b-warn-ctrl{background:#fbeaea;color:#7a1f1f;border:1px solid #f0b0b0}   /* Restriction A */
+.b-warn-cu{background:#fff3cd;color:#7a5c00;border:1px solid #f5d87a}     /* Restriction B */
+.b-warn-resin{background:#fce8ff;color:#6b0080;border:1px solid #d9a8e8}  /* Restriction C */
+/* Dynamic warning palette — cycles for any new labels */
+.b-warn-d0{background:#fbeaea;color:#7a1f1f;border:1px solid #f0b0b0}
+.b-warn-d1{background:#fff3cd;color:#7a5c00;border:1px solid #f5d87a}
+.b-warn-d2{background:#fce8ff;color:#6b0080;border:1px solid #d9a8e8}
+.b-warn-d3{background:#e8f4fd;color:#0a4d7a;border:1px solid #90caec}
+.b-warn-d4{background:#e8fdf0;color:#0a5c2a;border:1px solid #7edaaa}
+.b-warn-d5{background:#fff0e8;color:#7a3300;border:1px solid #f5b880}
+.warn-icon{font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;white-space:nowrap;display:inline-block;margin:1px 0}
+.repl-pn{font-family:var(--mono);font-size:10px;color:var(--txinfo);background:var(--bginfo);padding:2px 6px;border-radius:4px;display:inline-block;margin-top:2px;white-space:nowrap}
+.origin-pill{display:inline-block;font-size:10px;background:var(--bginfo);color:var(--txinfo);padding:1px 7px;border-radius:99px;margin:1px}
+table.rt{width:100%;border-collapse:collapse;font-size:12px}
+table.rt th{text-align:left;padding:8px 10px;font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--tx3);border-bottom:0.5px solid var(--bd3);background:var(--bg2);white-space:nowrap;position:sticky;top:0;z-index:1}
+table.rt td{padding:8px 10px;border-bottom:0.5px solid var(--bd3);color:var(--tx1);vertical-align:top}
+table.rt tr:hover td{background:var(--bg2)}
+.price-cd{font-weight:600;color:var(--txsuc)}
+.price-hist{color:var(--txwarn);font-weight:500}
+.price-source{font-size:10px;color:var(--tx3);display:block;white-space:nowrap}
+.spec-field{background:var(--bg2);border-radius:var(--r6);padding:6px 10px;font-size:13px;font-weight:500;font-family:var(--mono);color:var(--tx1);border:0.5px solid var(--bd3);min-height:34px}
+.pattern-out{font-family:var(--mono);font-size:13px;font-weight:600;background:var(--bg1);border:1px solid var(--bd2);border-radius:var(--r6);padding:7px 12px;color:var(--tx1);letter-spacing:.02em}
+.hint-table{width:100%;border-collapse:collapse;font-size:12px}
+.hint-table th{text-align:left;padding:5px 8px;font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--tx3);border-bottom:0.5px solid var(--bd3);background:var(--bg2)}
+.hint-table td{padding:5px 8px;border-bottom:0.5px solid var(--bd3);vertical-align:top}
+.hint-table tr:hover td{background:var(--bg2)}
+.code-cell{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--txinfo);white-space:nowrap}
+.grade-toggle{display:flex;gap:6px;flex-wrap:wrap}
+.grade-btn{padding:5px 14px;font-size:12px;font-weight:500;border:0.5px solid var(--bd2);border-radius:99px;cursor:pointer;background:var(--bg1);color:var(--tx2);transition:all .12s}
+.grade-btn.active-ms{background:var(--bginfo);color:var(--txinfo);border-color:transparent}
+.grade-btn.active-mc{background:var(--bgpurple);color:var(--txpurple);border-color:transparent}
+.grade-btn.active-ma{background:var(--bgsuc);color:var(--txsuc);border-color:transparent}
+.grade-btn.active-any{background:var(--tx1);color:var(--bg0);border-color:transparent}
+.flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.note{font-size:11px;color:var(--tx3)}
+.empty{padding:2.5rem;text-align:center;color:var(--tx3);font-size:13px}
+.tag{font-size:11px;background:var(--bg2);border:0.5px solid var(--bd3);padding:1px 7px;border-radius:99px;color:var(--tx3);margin-left:4px}
+.progress{height:3px;background:var(--bg2);border-radius:99px;overflow:hidden;margin:8px 0}
+.progress-bar{height:100%;background:var(--tx1);border-radius:99px;transition:width .12s}
+.sep{height:0.5px;background:var(--bd3);margin:1.25rem 0}
+.inset{background:var(--bg2);border-radius:var(--r10);padding:.8rem 1rem;margin-bottom:.5rem}
+.csect{background:var(--bg2);border-radius:var(--r10);padding:.75rem 1rem;margin-bottom:.5rem}
+.csect-title{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);margin-bottom:.5rem}
+details>summary{cursor:pointer;user-select:none;list-style:none;outline:none}
+details>summary::-webkit-details-marker{display:none}
+.collapse-header{display:flex;align-items:center;justify-content:space-between;padding:.6rem .75rem;background:var(--bg2);border-radius:var(--r6);font-size:12px;font-weight:500;color:var(--tx2)}
+.collapse-header::after{content:'▾';font-size:11px;color:var(--tx3)}
+details[open] .collapse-header::after{content:'▴'}
+.collapse-body{padding:.75rem;border:0.5px solid var(--bd3);border-top:none;border-radius:0 0 var(--r6) var(--r6);background:var(--bg1)}
+/* browser page filter bar */
+.browser-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:.75rem;padding:.75rem;background:var(--bg2);border-radius:var(--r10)}
+.filter-bar{background:var(--bg2);border-radius:var(--r10);padding:.65rem 1rem;margin-bottom:.6rem}
+.filter-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:.35rem}
+.filter-row:last-child{margin-bottom:0}
+.filter-lbl{font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--tx3);width:96px;flex-shrink:0}
+.fchip{padding:3px 10px;font-size:11px;font-weight:500;border:0.5px solid var(--bd3);border-radius:99px;cursor:pointer;background:var(--bg1);color:var(--tx2);transition:all .1s;white-space:nowrap}
+.fchip:hover{border-color:var(--bd2);color:var(--tx1)}
+.fchip.on{background:var(--tx1);color:var(--bg0);border-color:transparent}
+.fchip.on-ms{background:var(--bginfo);color:var(--txinfo);border-color:transparent}
+.fchip.on-mc{background:var(--bgpurple);color:var(--txpurple);border-color:transparent}
+.fchip.on-ma{background:var(--bgsuc);color:var(--txsuc);border-color:transparent}
+.fchip.on-warn{background:var(--bgdanger);color:var(--txdanger);border-color:transparent}
+.fchip.on-std{background:var(--bgsuc);color:var(--txsuc);border-color:transparent}
+.fchip.on-std2{background:var(--bgwarn);color:var(--txwarn);border-color:transparent}
+.browser-bar input{flex:1;min-width:160px;max-width:320px}
+.tbl-wrap{overflow-x:auto;border-radius:var(--r10);border:0.5px solid var(--bd3)}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="topbar">
+  <div class="logo"><h1>PN Price Dashboard</h1><span class="ver">v4</span></div>
+  <div class="topbar-right">
+    <span id="save-ind"></span>
+    <button class="btn sm" onclick="saveSettings()">Save settings</button>
+    <button class="btn sm warn" onclick="clearSettings()">Reset</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('setup')">Data setup</button>
+  <button class="tab" onclick="switchTab('hints')">Code reference</button>
+  <button class="tab" onclick="switchTab('single')">Lookup</button>
+  <button class="tab" onclick="switchTab('batch')">Batch lookup <span class="tag" id="tag-batch">0</span></button>
+  <button class="tab" onclick="switchTab('results')">Results <span class="tag" id="tag-results">0</span></button>
+  <button class="tab" onclick="switchTab('cdbrowser')">Quarterly list</button>
+  <button class="tab" onclick="switchTab('histbrowser')">History list</button>
+  <button class="tab" onclick="switchTab('pnmaster')">PN master <span class="tag" id="tag-pnmaster">0</span></button>
+</div>
+
+<!-- ===== DATA SETUP ===== -->
+<div id="panel-setup" class="panel active">
+  <div class="section">
+    <div class="sec-title">Step 1 — Upload files</div>
+    <div class="note" style="margin-bottom:.75rem">Quarterly and history can be replaced monthly. Column mappings are saved automatically to your browser.</div>
+    <div class="g3" style="margin-bottom:8px">
+      <div class="ubox" onclick="triggerFile('f-pn')">
+        <input type="file" id="f-pn" accept=".xlsx,.xls,.csv" onchange="handleFile(this,'pn')">
+        <div class="un" id="pn-name">PN master list</div>
+        <div class="ud" id="pn-desc">New PN · Old PN · MOQ · Net weight · Recommendation</div>
+      </div>
+      <div class="ubox" onclick="triggerFile('f-cd')">
+        <input type="file" id="f-cd" accept=".xlsx,.xls,.csv" onchange="handleFile(this,'cd')">
+        <div class="un" id="cd-name">Quarterly</div>
+        <div class="ud" id="cd-desc">Highest price priority — re-upload each quarter</div>
+      </div>
+      <div class="ubox" onclick="triggerFile('f-hist')">
+        <input type="file" id="f-hist" accept=".xlsx,.xls,.csv" onchange="handleFile(this,'hist')">
+        <div class="un" id="hist-name">Quotation history</div>
+        <div class="ud" id="hist-desc">Fallback — lowest price used — re-upload monthly</div>
+      </div>
+    </div>
+    <div class="g3">
+      <div class="ubox" onclick="triggerFile('f-origin')">
+        <input type="file" id="f-origin" accept=".xlsx,.xls,.csv" onchange="handleFile(this,'origin')">
+        <div class="un" id="origin-name">Country of origin</div>
+        <div class="ud" id="origin-desc">Multiple rows per PN OK — merges into Japan/China/...</div>
+      </div>
+      <div></div><div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-title">Step 2 — Map columns</div>
+    <div class="csect">
+      <div class="csect-title">PN master list</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:8px">
+        <div><div class="lbl">New PN (row A)</div><select id="col-newpn" onchange="autoSave()"><option value="">-- select --</option></select></div>
+        <div><div class="lbl">Old PN (row B)</div><select id="col-oldpn" onchange="autoSave()"><option value="">-- select --</option></select></div>
+        <div><div class="lbl">MOQ (row C)</div><select id="col-moq" onchange="autoSave()"><option value="">-- none --</option></select></div>
+        <div><div class="lbl">Net weight (row D)</div><select id="col-weight" onchange="autoSave()"><option value="">-- none --</option></select></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+        <div><div class="lbl">Recommendation (row E)</div><select id="col-rec" onchange="autoSave()"><option value="">-- none --</option></select></div>
+        <div><div class="lbl">Warning mark (row F)<br><span class="note">Restriction A / Restriction B / Restriction C</span></div><select id="col-warn" onchange="autoSave()"><option value="">-- none --</option></select></div>
+        <div><div class="lbl">Replacement PN (row G)<br><span class="note">for Restriction B / Restriction C only</span></div><select id="col-replpn" onchange="autoSave()"><option value="">-- none --</option></select></div>
+        <div></div>
+      </div>
+    </div>
+    <div class="csect">
+      <div class="csect-title">Quarterly</div>
+      <div class="g4">
+        <div><div class="lbl">PN column</div><select id="cd-col-pn" onchange="autoSave()"><option value="">-- select --</option></select></div>
+        <div><div class="lbl">Price column</div><select id="cd-col-price" onchange="autoSave()"><option value="">-- none --</option></select></div>
+        <div><div class="lbl">Customer PN column</div><select id="cd-col-custpn" onchange="autoSave()"><option value="">-- none --</option></select></div>
+        <div></div>
+      </div>
+    </div>
+    <div class="csect">
+      <div class="csect-title">Quotation history — series prefix format (e.g. "SS AmkBBB CCDDDExxx") normalised automatically</div>
+      <div class="g4">
+        <div><div class="lbl">PN column</div><select id="hist-col-pn" onchange="autoSave()"><option value="">-- select --</option></select></div>
+        <div><div class="lbl">Price column (lowest used)</div><select id="hist-col-price" onchange="autoSave()"><option value="">-- none --</option></select></div>
+        <div><div class="lbl">Customer / note column</div><select id="hist-col-note" onchange="autoSave()"><option value="">-- none --</option></select></div>
+        <div></div>
+      </div>
+    </div>
+    <div class="csect">
+      <div class="csect-title">Country of origin</div>
+      <div class="g4">
+        <div><div class="lbl">PN column</div><select id="org-col-pn" onchange="autoSave()"><option value="">-- select --</option></select></div>
+        <div><div class="lbl">Country column</div><select id="org-col-country" onchange="autoSave()"><option value="">-- select --</option></select></div>
+        <div></div><div></div>
+      </div>
+    </div>
+    <div class="flex" style="margin-top:.75rem">
+      <button class="btn pri" onclick="buildIndex()">Build search index</button>
+      <span class="note" id="index-status"></span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-title">Index summary</div>
+    <div class="g4">
+      <div class="metric"><div class="ml">PN pairs indexed</div><div class="mv" id="stat-pn">—</div></div>
+      <div class="metric"><div class="ml">Quarterly entries</div><div class="mv" id="stat-cd">—</div></div>
+      <div class="metric"><div class="ml">History entries</div><div class="mv" id="stat-hist">—</div><div class="msub">lowest price per PN</div></div>
+      <div class="metric"><div class="ml">Origin entries</div><div class="mv" id="stat-origin">—</div></div>
+    </div>
+  </div>
+  <div class="sep"></div>
+  <div class="note" style="margin-bottom:6px">No data yet? Load demo to explore all features.</div>
+  <button class="btn sm ghost" onclick="loadDemo()">Load demo data</button>
+</div>
+
+<!-- ===== CODE REFERENCE ===== -->
+<div id="panel-hints" class="panel">
+  <div class="section">
+    <div class="sec-title">Upload your code reference file</div>
+    <div class="note" style="margin-bottom:.6rem">
+      The code tables below are <strong>only populated from your uploaded file</strong> — no built-in defaults are used.<br>
+      Download the template from a previous session, fill in your codes, then upload here.
+    </div>
+    <div style="display:flex;gap:12px;align-items:start;flex-wrap:wrap;margin-bottom:1rem">
+      <div class="ubox" id="box-coderef" onclick="triggerFile('f-coderef')" style="flex:0 0 260px;padding:.75rem 1rem">
+        <input type="file" id="f-coderef" accept=".xlsx,.xls,.csv" onchange="handleCodeRef(this)">
+        <div class="un" id="coderef-name">PN code reference</div>
+        <div class="ud" id="coderef-desc">Voltage · Size · Temperature · Tolerance sheets</div>
+      </div>
+      <div class="ubox" id="box-cooref" onclick="triggerFile('f-cooref')" style="flex:0 0 260px;padding:.75rem 1rem">
+        <input type="file" id="f-cooref" accept=".xlsx,.xls,.csv" onchange="handleCOORef(this)">
+        <div class="un" id="cooref-name">COO reference list</div>
+        <div class="ud" id="cooref-desc">Country names / codes / notes</div>
+      </div>
+      <div>
+        <div class="note" id="coderef-status" style="margin-bottom:4px"></div>
+        <div class="note" id="cooref-status"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-title">Old PN structure: A · mk · BBB · CC · DDD · E</div>
+    <div class="card" style="font-family:var(--mono);font-size:13px;letter-spacing:.03em;padding:1rem 1.5rem">
+      <span style="color:var(--txdanger);font-weight:700">A</span><span style="color:var(--tx3)">mk</span><span style="color:var(--txinfo);font-weight:700">BBB</span><span style="color:var(--txsuc);font-weight:700">CC</span><span style="color:var(--txpurple);font-weight:700">DDD</span><span style="color:var(--txwarn);font-weight:700">E</span>
+      <span style="color:var(--tx3);margin-left:1.5rem;font-size:11px">→ e.g. 1mk0402X5106K</span>
+    </div>
+    <div class="note" style="margin-bottom:1rem">New PN: <span style="font-family:var(--mono)">MS/MC/MA · x · A · BBB · CC · DDD · E · xxxx</span> — first two letters = quality grade. Suffix <span style="font-family:var(--mono);font-weight:600">P01</span> = highest priority item.</div>
+  </div>
+
+  <details open><summary><div class="collapse-header">A — Voltage code</div></summary>
+    <div class="collapse-body"><table class="hint-table"><thead><tr><th>Code (A)</th><th>Voltage</th><th>Notes</th><th>Code (A)</th><th>Voltage</th><th>Notes</th></tr></thead><tbody id="hint-voltage"><tr><td colspan="6" style="color:var(--tx3);text-align:center;padding:1rem">Upload code reference file above to populate this table</td></tr></tbody></table></div>
+  </details><br>
+  <details open><summary><div class="collapse-header">BBB — Size code</div></summary>
+    <div class="collapse-body"><table class="hint-table"><thead><tr><th>Code (BBB)</th><th>EIA Size</th><th>Metric Size</th><th>L × W (mm)</th><th>Notes</th></tr></thead><tbody id="hint-size"><tr><td colspan="5" style="color:var(--tx3);text-align:center;padding:1rem">Upload code reference file above</td></tr></tbody></table></div>
+  </details><br>
+  <details open><summary><div class="collapse-header">CC — Temperature characteristic code <span style="font-size:10px;font-weight:400;color:var(--tx3)">— separate multiple names with / (e.g. X5R/B5)</span></div></summary>
+    <div class="collapse-body"><table class="hint-table"><thead><tr><th>Code (CC)</th><th>Characteristic / Aliases</th><th>Temp range</th><th>Cap change (max)</th><th>Rated temp (max)</th><th>Notes</th></tr></thead><tbody id="hint-temp"><tr><td colspan="6" style="color:var(--tx3);text-align:center;padding:1rem">Upload code reference file above</td></tr></tbody></table></div>
+  </details><br>
+  <details open><summary><div class="collapse-header">DDD — Capacitance code (engineering notation in pF)</div></summary>
+    <div class="collapse-body" style="padding-bottom:1rem">
+      <p style="font-size:13px;color:var(--tx2);margin-bottom:.75rem">Format: first two digits = significand, third digit = power of 10. Value in <strong>pF</strong>. e.g. <code>106</code> = 10×10⁶ pF = 10 µF · <code>475</code> = 47×10⁵ pF = 4.7 µF · <code>224</code> = 22×10⁴ pF = 220 nF</p>
+      <div class="sec-title">Live capacitance converter</div>
+      <div class="flex" style="margin-bottom:.5rem">
+        <input type="text" id="cap-input" placeholder="e.g. 10uF, 220nF, 1000pF" style="max-width:260px" oninput="convertCap()">
+        <span style="font-size:13px;color:var(--tx2)">→</span>
+        <div class="pattern-out" id="cap-output" style="min-width:80px;text-align:center">—</div>
+        <span class="note" id="cap-note"></span>
+      </div>
+    </div>
+  </details><br>
+  <details open><summary><div class="collapse-header">E — Tolerance code</div></summary>
+    <div class="collapse-body"><table class="hint-table"><thead><tr><th>Code (E)</th><th>Tolerance</th><th>Applies to</th><th>Code (E)</th><th>Tolerance</th><th>Applies to</th></tr></thead><tbody id="hint-tol"><tr><td colspan="6" style="color:var(--tx3);text-align:center;padding:1rem">Upload code reference file above</td></tr></tbody></table></div>
+  </details><br>
+  <details open><summary><div class="collapse-header">Country of origin reference</div></summary>
+    <div class="collapse-body">
+      <div class="note" style="margin-bottom:.5rem">Upload your COO reference file above to populate this table.</div>
+      <table class="hint-table"><thead><tr><th>Country</th><th>Code / Abbrev.</th><th>Notes</th></tr></thead><tbody id="hint-coo"><tr><td colspan="3" style="color:var(--tx3);text-align:center;padding:1rem">Upload COO reference file above</td></tr></tbody></table>
+    </div>
+  </details><br>
+  <details open><summary><div class="collapse-header">New PN prefix — Quality grade · Recommendation</div></summary>
+    <div class="collapse-body">
+      <table class="hint-table" style="margin-bottom:1rem">
+        <thead><tr><th>Prefix</th><th>Grade</th><th>Application</th></tr></thead>
+        <tbody>
+          <tr><td class="code-cell">MS</td><td><span class="badge b-ms">Consumer</span></td><td style="color:var(--tx2)">Standard consumer electronics</td></tr>
+          <tr><td class="code-cell">MC</td><td><span class="badge b-mc">Infotainment</span></td><td style="color:var(--tx2)">Automotive infotainment systems</td></tr>
+          <tr><td class="code-cell">MA</td><td><span class="badge b-ma">Safety</span></td><td style="color:var(--tx2)">Automotive safety-critical (ASIL)</td></tr>
+        </tbody>
+      </table>
+      <table class="hint-table">
+        <thead><tr><th>Recommendation (row E)</th><th>Priority</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td class="code-cell">Standard</td><td><span class="badge b-std">★★ Best</span></td><td style="color:var(--tx2)">Standard item — highest recommendation</td></tr>
+          <tr><td class="code-cell">Standard (open)</td><td><span class="badge b-std2">★ Second</span></td><td style="color:var(--tx2)">Standard item, no restriction — second recommendation</td></tr>
+          <tr><td style="font-family:var(--mono);font-size:12px;font-weight:600;color:var(--txinfo)">...P01</td><td><span class="badge b-na01">▲ Top priority</span></td><td style="color:var(--tx2)">New PN ending in P01 = highest priority within same SPEC</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</div>
+
+<!-- ===== COMBINED LOOKUP ===== -->
+<div id="panel-single" class="panel">
+
+  <!-- mode toggle -->
+  <div style="display:flex;gap:6px;margin-bottom:1rem">
+    <button class="grade-btn active-any" id="lmode-spec" onclick="setLookupMode('spec')">By SPEC</button>
+    <button class="grade-btn" id="lmode-newpn" onclick="setLookupMode('newpn')">By New PN</button>
+    <button class="grade-btn" id="lmode-oldpn" onclick="setLookupMode('oldpn')">By Old PN</button>
+  </div>
+
+  <!-- ── SPEC search ── -->
+  <div id="lsec-spec">
+    <div class="card">
+      <div class="lbl">Paste any SPEC text — fields auto-fill below</div>
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <input type="text" id="s-freetext" placeholder="e.g. MLCC - SMD/SMT 1210 6.3VDC 220uF 20% X6S" oninput="parseFreeText()" style="flex:1">
+        <button class="btn sm ghost" onclick="clearSingle()">Clear</button>
+      </div>
+      <div style="font-size:11px;color:var(--tx3);margin-bottom:10px">Recognised: capacitance (10uF / 220nF) · voltage (16V / 6.3VDC) · tolerance (20% / ±10% / K) · temp (X5R / X6S / C0G) · size (0402 / 1210)</div>
+      <div class="g6" style="margin-bottom:10px">
+        <div><div class="lbl">Capacitance</div><input type="text" id="s-cap-raw" placeholder="e.g. 10uF" oninput="parseSingleSpec()"></div>
+        <div><div class="lbl">Size (EIA)</div><input type="text" id="s-size-raw" placeholder="e.g. 0402" oninput="parseSingleSpec()"></div>
+        <div><div class="lbl">Voltage</div><input type="text" id="s-volt-raw" placeholder="e.g. 16V" oninput="parseSingleSpec()"></div>
+        <div><div class="lbl">Tolerance</div><input type="text" id="s-tol-raw" placeholder="e.g. ±10%, K" oninput="parseSingleSpec()"></div>
+        <div><div class="lbl">Temp characteristic</div><input type="text" id="s-temp-raw" placeholder="e.g. X5R, X6S" oninput="parseSingleSpec()"></div>
+        <div>
+          <div class="lbl">Grade filter</div>
+          <div class="grade-toggle" id="single-grade-toggle" style="margin-top:2px">
+            <button class="grade-btn active-any" data-grade="ANY" onclick="setGrade('single',this)">Any</button>
+            <button class="grade-btn" data-grade="MS" onclick="setGrade('single',this)">MS</button>
+            <button class="grade-btn" data-grade="MC" onclick="setGrade('single',this)">MC</button>
+            <button class="grade-btn" data-grade="MA" onclick="setGrade('single',this)">MA</button>
+          </div>
+        </div>
+      </div>
+      <div style="background:var(--bg2);border-radius:var(--r6);padding:.6rem 1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+        <span class="note">Parsed pattern:</span>
+        <span class="pattern-out" id="single-pattern-out">—</span>
+        <span class="note" id="single-parse-detail" style="color:var(--tx3)"></span>
+        <button class="btn pri sm" onclick="singleSearch()" style="margin-left:auto">Search</button>
+      </div>
+    </div>
+    <details style="margin-bottom:1rem">
+      <summary><div class="collapse-header">Manual code override (use if auto-parse is incorrect)</div></summary>
+      <div class="collapse-body">
+        <div class="g5">
+          <div><div class="lbl">Voltage code (A)</div><input type="text" id="m-volt" placeholder="e.g. 1" maxlength="2" oninput="manualPattern()"></div>
+          <div><div class="lbl">Size code (BBB)</div><input type="text" id="m-size" placeholder="e.g. 0402" maxlength="4" oninput="manualPattern()"></div>
+          <div><div class="lbl">Temp code (CC)</div><input type="text" id="m-temp" placeholder="e.g. X5" maxlength="2" oninput="manualPattern()"></div>
+          <div><div class="lbl">Capacity code (DDD)</div><input type="text" id="m-cap" placeholder="e.g. 106" maxlength="3" oninput="manualPattern()"></div>
+          <div><div class="lbl">Tolerance code (E)</div><input type="text" id="m-tol" placeholder="e.g. K" maxlength="1" oninput="manualPattern()"></div>
+        </div>
+        <div style="margin-top:8px;display:flex;align-items:center;gap:10px">
+          <span class="note">Manual pattern:</span>
+          <span class="pattern-out" id="manual-pattern-out">—</span>
+          <button class="btn sm" onclick="useManualPattern()">Use this pattern</button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <!-- ── New PN search ── -->
+  <div id="lsec-newpn" style="display:none">
+    <div class="card">
+      <div class="lbl">Enter a New PN (full or partial) to retrieve all associated information</div>
+      <div style="display:flex;gap:8px;margin-bottom:4px">
+        <input type="text" id="newpn-input" placeholder="e.g. MSX3GCC0603X7475KAAAA" style="flex:1;font-family:var(--mono)" oninput="newPNLive()">
+        <button class="btn pri" onclick="newPNSearch()">Look up</button>
+        <button class="btn sm ghost" onclick="clearNewPN()">Clear</button>
+      </div>
+      <div class="note" style="margin-bottom:10px">Partial input returns a list of matches. Press Enter or click Look up.</div>
+      <div id="newpn-result-card"></div>
+    </div>
+  </div>
+
+  <!-- ── Old PN search ── -->
+  <div id="lsec-oldpn" style="display:none">
+    <div class="card">
+      <div class="lbl">Enter an Old PN (full or partial) to retrieve all associated information</div>
+      <div style="display:flex;gap:8px;margin-bottom:4px">
+        <input type="text" id="oldpn-input" placeholder="e.g. 3MK0603X7475K" style="flex:1;font-family:var(--mono)" oninput="oldPNLive()" onkeydown="if(event.key==='Enter')oldPNSearch()">
+        <button class="btn pri" onclick="oldPNSearch()">Look up</button>
+        <button class="btn sm ghost" onclick="clearOldPN()">Clear</button>
+      </div>
+      <div class="note" style="margin-bottom:10px">Partial input (e.g. "0603X7") returns all PNs whose old PN contains that string.</div>
+      <div id="oldpn-result-card"></div>
+    </div>
+  </div>
+
+  <!-- shared results area -->
+  <!-- Lookup result filter bar — shown after first search -->
+  <div id="lookup-filter-bar" style="display:none" class="filter-bar">
+    <div class="filter-row">
+      <span class="filter-lbl">Grade</span>
+      <button class="fchip on" data-fg="grade" data-fv="ALL" onclick="toggleLookupFilter(this)">All</button>
+      <button class="fchip" data-fg="grade" data-fv="MS"  onclick="toggleLookupFilter(this)">MS</button>
+      <button class="fchip" data-fg="grade" data-fv="MC"  onclick="toggleLookupFilter(this)">MC</button>
+      <button class="fchip" data-fg="grade" data-fv="MA"  onclick="toggleLookupFilter(this)">MA</button>
+      <button class="fchip" data-fg="grade" data-fv="OLD" onclick="toggleLookupFilter(this)">Old PN</button>
+    </div>
+    <div class="filter-row">
+      <span class="filter-lbl">Recommendation</span>
+      <button class="fchip on" data-fg="rec" data-fv="ALL"  onclick="toggleLookupFilter(this)">All</button>
+      <button class="fchip" data-fg="rec" data-fv="STD"  onclick="toggleLookupFilter(this)">★★ Standard</button>
+      <button class="fchip" data-fg="rec" data-fv="STD2" onclick="toggleLookupFilter(this)">★ (open)</button>
+      <button class="fchip" data-fg="rec" data-fv="OTHER" onclick="toggleLookupFilter(this)">Other / none</button>
+    </div>
+    <div class="filter-row">
+      <span class="filter-lbl">Warning</span>
+      <button class="fchip on" data-fg="warn" data-fv="ALL"   onclick="toggleLookupFilter(this)">All</button>
+      <button class="fchip" data-fg="warn" data-fv="NONE"  onclick="toggleLookupFilter(this)">No warning</button>
+      <button class="fchip" data-fg="warn" data-fv="Restriction A" onclick="toggleLookupFilter(this)">⚠ Restriction A</button>
+      <button class="fchip" data-fg="warn" data-fv="Restriction B"   onclick="toggleLookupFilter(this)">⚠ Restriction B</button>
+      <button class="fchip" data-fg="warn" data-fv="Restriction C"   onclick="toggleLookupFilter(this)">⚠ Restriction C</button>
+    </div>
+    <div class="filter-row">
+      <span class="filter-lbl">Price</span>
+      <button class="fchip on" data-fg="price" data-fv="ALL"  onclick="toggleLookupFilter(this)">All</button>
+      <button class="fchip" data-fg="price" data-fv="YES"  onclick="toggleLookupFilter(this)">Has price</button>
+      <button class="fchip" data-fg="price" data-fv="NO"   onclick="toggleLookupFilter(this)">No price</button>
+    </div>
+    <div style="margin-top:.4rem;display:flex;align-items:center;gap:8px">
+      <span class="note" id="lookup-filter-count"></span>
+      <button class="btn xs ghost" onclick="resetLookupFilters()" style="margin-left:auto">Reset filters</button>
+    </div>
+  </div>
+  <div id="single-results"></div>
+</div>
+
+<!-- ===== BATCH LOOKUP ===== -->
+<div id="panel-batch" class="panel">
+  <div class="section">
+    <div class="sec-title">Grade filter for batch</div>
+    <div class="grade-toggle" id="batch-grade-toggle" style="margin-bottom:1rem">
+      <button class="grade-btn active-any" data-grade="ANY" onclick="setGrade('batch',this)">Any grade</button>
+      <button class="grade-btn" data-grade="MS" onclick="setGrade('batch',this)">MS — Consumer</button>
+      <button class="grade-btn" data-grade="MC" onclick="setGrade('batch',this)">MC — Infotainment</button>
+      <button class="grade-btn" data-grade="MA" onclick="setGrade('batch',this)">MA — Safety</button>
+    </div>
+    <div style="display:flex;gap:0;border-bottom:0.5px solid var(--bd3);margin-bottom:1rem">
+      <button class="tab active" id="btab-excel" onclick="switchBatchTab('excel')" style="font-size:12px;padding:7px 14px">Upload Excel file</button>
+      <button class="tab" id="btab-text" onclick="switchBatchTab('text')" style="font-size:12px;padding:7px 14px">Paste text</button>
+    </div>
+    <div id="bmode-excel">
+      <div class="note" style="margin-bottom:.6rem">Upload an Excel/CSV file, then select which column contains the SPEC strings.</div>
+      <div class="g3" style="margin-bottom:.75rem;align-items:start">
+        <div class="ubox" onclick="triggerFile('f-batch')" id="box-batch">
+          <input type="file" id="f-batch" accept=".xlsx,.xls,.csv" onchange="handleBatchFile(this)">
+          <div class="un" id="batch-file-name">SPEC list file</div>
+          <div class="ud" id="batch-file-desc">Click to upload .xlsx, .xls or .csv</div>
+        </div>
+        <div>
+          <div class="lbl">SPEC column</div>
+          <select id="batch-col-spec" style="margin-bottom:8px"><option value="">-- select column --</option></select>
+          <div class="note">Column containing SPEC text (e.g. "Description", "SPEC", "Request")</div>
+        </div>
+        <div></div>
+      </div>
+      <div class="flex">
+        <button class="btn pri" onclick="runBatch()">Run batch lookup</button>
+        <button class="btn ghost sm" onclick="clearBatch()">Clear</button>
+        <span id="batch-status" class="note"></span>
+      </div>
+    </div>
+    <div id="bmode-text" style="display:none">
+      <div class="note" style="margin-bottom:.5rem">One SPEC per line. All three formats supported:</div>
+      <div class="g3" style="margin-bottom:.75rem">
+        <div class="inset"><div class="inset-title">Free text (any order)</div><div style="font-family:var(--mono);font-size:11px;color:var(--tx2);line-height:1.9">MLCC SMD 1210 6.3VDC 220uF 20% X6S<br>CAP CER 10UF 16V X5R 0402</div></div>
+        <div class="inset"><div class="inset-title">Comma-separated human SPEC</div><div style="font-family:var(--mono);font-size:11px;color:var(--tx2);line-height:1.9">10uF, 0402, 16V, ±10%, X5R<br>4.7uF, 0603, 10V, 20%, X7R</div></div>
+        <div class="inset"><div class="inset-title">Code format</div><div style="font-family:var(--mono);font-size:11px;color:var(--tx2);line-height:1.9">1, 0402, X5, 106, K<br>2, 0603, X7, 475, M</div></div>
+      </div>
+      <textarea id="batch-input" rows="10" placeholder="MLCC SMD 1210 6.3VDC 220uF 20% X6S&#10;10uF, 0402, 16V, ±10%, X5R&#10;..."></textarea>
+      <div class="flex" style="margin-top:.75rem">
+        <button class="btn pri" onclick="runBatch()">Run batch lookup</button>
+        <button class="btn ghost sm" onclick="clearBatch()">Clear</button>
+        <button class="btn ghost sm" onclick="loadBatchDemo()">Load sample</button>
+        <span id="batch-status-text" class="note"></span>
+      </div>
+    </div>
+    <div class="progress" id="bpw" style="display:none;margin-top:.75rem"><div class="progress-bar" id="bpb" style="width:0%"></div></div>
+  </div>
+</div>
+
+<!-- ===== RESULTS ===== -->
+<div id="panel-results" class="panel">
+  <!-- text search + actions -->
+  <div class="flex" style="margin-bottom:.5rem;flex-wrap:wrap">
+    <input type="text" id="results-filter" placeholder="Search across all fields..." style="flex:1;min-width:200px;max-width:340px" oninput="filterResults()">
+    <div style="margin-left:auto" class="flex">
+      <button class="btn sm ghost" onclick="exportCSV()">Export CSV</button>
+      <button class="btn sm ghost" onclick="clearResults()">Clear</button>
+    </div>
+  </div>
+  <!-- filter bar -->
+  <div class="filter-bar">
+    <div class="filter-row">
+      <span class="filter-lbl">Grade</span>
+      <button class="fchip on" data-fg="grade" data-fv="ALL" onclick="toggleResultFilter(this)">All</button>
+      <button class="fchip" data-fg="grade" data-fv="MS"  onclick="toggleResultFilter(this)">MS</button>
+      <button class="fchip" data-fg="grade" data-fv="MC"  onclick="toggleResultFilter(this)">MC</button>
+      <button class="fchip" data-fg="grade" data-fv="MA"  onclick="toggleResultFilter(this)">MA</button>
+      <button class="fchip" data-fg="grade" data-fv="OLD" onclick="toggleResultFilter(this)">Old PN</button>
+    </div>
+    <div class="filter-row">
+      <span class="filter-lbl">Recommendation</span>
+      <button class="fchip on" data-fg="rec" data-fv="ALL"   onclick="toggleResultFilter(this)">All</button>
+      <button class="fchip" data-fg="rec" data-fv="STD"   onclick="toggleResultFilter(this)">★★ Standard</button>
+      <button class="fchip" data-fg="rec" data-fv="STD2"  onclick="toggleResultFilter(this)">★ (open)</button>
+      <button class="fchip" data-fg="rec" data-fv="OTHER" onclick="toggleResultFilter(this)">Other / none</button>
+    </div>
+    <div class="filter-row">
+      <span class="filter-lbl">Warning</span>
+      <button class="fchip on" data-fg="warn" data-fv="ALL"   onclick="toggleResultFilter(this)">All</button>
+      <button class="fchip" data-fg="warn" data-fv="NONE"  onclick="toggleResultFilter(this)">No warning</button>
+      <button class="fchip" data-fg="warn" data-fv="Restriction A" onclick="toggleResultFilter(this)">⚠ Restriction A</button>
+      <button class="fchip" data-fg="warn" data-fv="Restriction B"   onclick="toggleResultFilter(this)">⚠ Restriction B</button>
+      <button class="fchip" data-fg="warn" data-fv="Restriction C"   onclick="toggleResultFilter(this)">⚠ Restriction C</button>
+    </div>
+    <div class="filter-row">
+      <span class="filter-lbl">Price</span>
+      <button class="fchip on" data-fg="price" data-fv="ALL" onclick="toggleResultFilter(this)">All</button>
+      <button class="fchip" data-fg="price" data-fv="YES"  onclick="toggleResultFilter(this)">Has price</button>
+      <button class="fchip" data-fg="price" data-fv="NO"   onclick="toggleResultFilter(this)">No price</button>
+    </div>
+    <div style="margin-top:.35rem" class="flex">
+      <span class="note" id="results-filter-count"></span>
+      <button class="btn xs ghost" onclick="resetResultFilters()" style="margin-left:auto">Reset filters</button>
+    </div>
+  </div>
+  <!-- metrics -->
+  <div class="g4" style="margin-bottom:.75rem">
+    <div class="metric"><div class="ml">Showing / Total</div><div class="mv" id="r-total">0</div></div>
+    <div class="metric"><div class="ml">Matched PN</div><div class="mv" id="r-matched">0</div></div>
+    <div class="metric"><div class="ml">With price</div><div class="mv" id="r-priced">0</div></div>
+    <div class="metric"><div class="ml">⚠ With warning</div><div class="mv" id="r-warned" style="color:var(--txdanger)">0</div></div>
+  </div>
+  <div class="tbl-wrap" id="results-tbl-wrap">
+    <div id="results-tbody-outer"></div>
+  </div>
+  <div class="empty" id="results-empty">No results yet — run a lookup first.</div>
+</div>
+
+<!-- ===== Quarterly BROWSER ===== -->
+<div id="panel-cdbrowser" class="panel">
+  <div class="browser-bar" style="flex-wrap:wrap;gap:8px">
+    <input type="text" id="cd-filter" placeholder="Filter by PN, customer PN, price..." oninput="filterCDBrowser()" style="flex:1;min-width:180px;max-width:300px">
+    <input type="text" id="cd-oldpn-filter" placeholder="Old PN contains..." oninput="filterCDBrowser()" style="flex:1;min-width:140px;max-width:220px">
+    <div class="flex" style="gap:4px;flex-wrap:wrap">
+      <button class="grade-btn active-any" id="cd-grade-any" onclick="setCDBrowserGrade('ANY',this)">All</button>
+      <button class="grade-btn" id="cd-grade-ms" onclick="setCDBrowserGrade('MS',this)">MS</button>
+      <button class="grade-btn" id="cd-grade-mc" onclick="setCDBrowserGrade('MC',this)">MC</button>
+      <button class="grade-btn" id="cd-grade-ma" onclick="setCDBrowserGrade('MA',this)">MA</button>
+      <button class="grade-btn" id="cd-grade-other" onclick="setCDBrowserGrade('OTHER',this)">Other</button>
+    </div>
+    <span class="note" id="cd-browser-count"></span>
+    <div style="margin-left:auto" class="flex">
+      <button class="btn sm ghost" onclick="exportCDBrowser()">Export CSV</button>
+      <button class="btn sm ghost" onclick="clearCDBrowser()">Clear</button>
+    </div>
+  </div>
+  <div class="tbl-wrap">
+    <table class="rt" id="cd-browser-table">
+      <thead><tr id="cd-browser-thead"></tr></thead>
+      <tbody id="cd-browser-tbody"></tbody>
+    </table>
+  </div>
+  <div class="empty" id="cd-browser-empty">Upload Quarterly data first (Data setup tab).</div>
+</div>
+
+<!-- ===== HISTORY BROWSER ===== -->
+<div id="panel-histbrowser" class="panel">
+  <div class="browser-bar" style="flex-wrap:wrap;gap:8px">
+    <input type="text" id="hist-filter" placeholder="Filter by PN, customer, project..." oninput="filterHistBrowser()" style="flex:1;min-width:180px;max-width:300px">
+    <input type="text" id="hist-oldpn-filter" placeholder="Old PN contains..." oninput="filterHistBrowser()" style="flex:1;min-width:140px;max-width:220px">
+    <div class="flex" style="gap:4px;flex-wrap:wrap">
+      <button class="grade-btn active-any" id="hist-grade-any" onclick="setHistBrowserGrade('ANY',this)">All</button>
+      <button class="grade-btn" id="hist-grade-ms" onclick="setHistBrowserGrade('MS',this)">MS</button>
+      <button class="grade-btn" id="hist-grade-mc" onclick="setHistBrowserGrade('MC',this)">MC</button>
+      <button class="grade-btn" id="hist-grade-ma" onclick="setHistBrowserGrade('MA',this)">MA</button>
+      <button class="grade-btn" id="hist-grade-other" onclick="setHistBrowserGrade('OTHER',this)">Other</button>
+    </div>
+    <span class="note" id="hist-browser-count"></span>
+    <div style="margin-left:auto" class="flex">
+      <button class="btn sm ghost" onclick="exportHistBrowser()">Export CSV</button>
+      <button class="btn sm ghost" onclick="clearHistBrowser()">Clear</button>
+    </div>
+  </div>
+  <div class="tbl-wrap">
+    <table class="rt" id="hist-browser-table">
+      <thead><tr id="hist-browser-thead"></tr></thead>
+      <tbody id="hist-browser-tbody"></tbody>
+    </table>
+  </div>
+  <div class="empty" id="hist-browser-empty">Upload history data first (Data setup tab).</div>
+</div>
+
+<!-- ===== PN MASTER BROWSER ===== -->
+<div id="panel-pnmaster" class="panel">
+  <div class="browser-bar" style="flex-wrap:wrap;gap:8px">
+    <input type="text" id="pnmaster-filter" placeholder="Filter by new PN, old PN, MOQ, recommendation..." oninput="filterPNMaster()" style="flex:1;min-width:200px;max-width:360px">
+    <div class="flex" style="gap:4px;flex-wrap:wrap">
+      <button class="grade-btn active-any" id="pnm-grade-any" onclick="setPNMasterGrade('ANY',this)">All</button>
+      <button class="grade-btn" id="pnm-grade-ms" onclick="setPNMasterGrade('MS',this)">MS</button>
+      <button class="grade-btn" id="pnm-grade-mc" onclick="setPNMasterGrade('MC',this)">MC</button>
+      <button class="grade-btn" id="pnm-grade-ma" onclick="setPNMasterGrade('MA',this)">MA</button>
+      <button class="grade-btn" id="pnm-grade-other" onclick="setPNMasterGrade('OTHER',this)">Other / Old PN</button>
+    </div>
+    <span class="note" id="pnmaster-count"></span>
+    <div style="margin-left:auto" class="flex">
+      <button class="btn sm ghost" onclick="exportPNMaster()">Export CSV</button>
+      <button class="btn sm ghost" onclick="clearPNMaster()">Clear</button>
+    </div>
+  </div>
+  <!-- pagination bar -->
+  <div class="flex" id="pnm-page-bar" style="padding:.4rem .75rem;background:var(--bg2);border-radius:var(--r6);margin-bottom:.5rem;display:none">
+    <button class="btn xs ghost" onclick="pnmPage(-1)">&#8592; Prev</button>
+    <span class="note" id="pnm-page-info" style="margin:0 10px"></span>
+    <button class="btn xs ghost" onclick="pnmPage(1)">Next &#8594;</button>
+    <span class="note" style="margin-left:12px;color:var(--tx3)">Showing 200 rows per page</span>
+  </div>
+  <div class="tbl-wrap">
+    <table class="rt" id="pnmaster-table">
+      <thead><tr id="pnmaster-thead"></tr></thead>
+      <tbody id="pnmaster-tbody"></tbody>
+    </table>
+  </div>
+  <div class="empty" id="pnmaster-empty">Upload and index PN master data first (Data setup tab).</div>
+</div>
+
+</div><!-- /.app -->
+<script>
+/* ============================================================ STATE ============================================================ */
+var S={pnData:[],cdData:[],histData:[],originData:[],index:{},results:[],filtered:[]};
+var KEY='pndash_v4';
+var gradeFilter={single:'ANY',batch:'ANY'};
+/* NO built-in lookup tables — all come from uploaded code reference file */
+var VOLT_TABLE=[];
+var SIZE_TABLE=[];
+var TEMP_TABLE=[];
+var TOL_TABLE=[];
+var CAP_EXAMPLES=[
+  {v:'100pF',code:'101'},{v:'1nF',code:'102'},{v:'10nF',code:'103'},
+  {v:'100nF',code:'104'},{v:'1µF',code:'105'},{v:'4.7µF',code:'475'},
+  {v:'10µF',code:'106'},{v:'47µF',code:'476'},{v:'100µF',code:'107'}
+];
+var CR={voltage:[],size:[],temp:[],tolerance:[]};
+
+/* ============================================================ CODE REFERENCE UPLOAD ============================================================ */
+function handleCodeRef(input){
+  var file=input.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var wb=XLSX.read(e.target.result,{type:'array'});
+    var loaded=[];
+    function readSheet(ws){
+      if(!ws)return[];
+      var rows=XLSX.utils.sheet_to_json(ws,{defval:'',range:2});
+      if(!rows.length||!Object.keys(rows[0]).length) rows=XLSX.utils.sheet_to_json(ws,{defval:''});
+      return rows;
+    }
+    function s(v){return String(v==null?'':v).trim();}
+    function pick(row){var a=Array.prototype.slice.call(arguments,1);for(var i=0;i<a.length;i++){var v=s(row[a[i]]);if(v)return v;}return'';}
+    var vws=wb.Sheets['Voltage'];
+    if(vws){var rows=readSheet(vws).filter(function(r){return pick(r,'Code (A)','Code','code');});
+      if(rows.length){CR.voltage=rows.map(function(r){return{code:pick(r,'Code (A)','Code','code'),voltage:pick(r,'Voltage','voltage'),notes:pick(r,'Notes','notes')};});
+        VOLT_TABLE=CR.voltage.map(function(r){return{code:r.code.toUpperCase(),v:r.voltage};});loaded.push('Voltage ('+CR.voltage.length+')');}}
+    var sws=wb.Sheets['Size'];
+    if(sws){var rows=readSheet(sws).filter(function(r){return pick(r,'Code (BBB)','Code','code');});
+      if(rows.length){CR.size=rows.map(function(r){return{code:pick(r,'Code (BBB)','Code','code'),eia:pick(r,'EIA Size','EIA','eia'),metric:pick(r,'Metric Size','Metric','metric'),lw:pick(r,'L x W (mm)','L x W (mm)','L x W (mm)','dim','lw'),notes:pick(r,'Notes','notes')};});
+        SIZE_TABLE=CR.size.map(function(r){var eiaAliases=(r.eia||'').toUpperCase().split(/[\/,，]+/).map(function(s){return s.trim();}).filter(Boolean);return{code:r.code.toUpperCase(),eia:r.eia,eiaAliases:eiaAliases,dim:r.lw};});loaded.push('Size ('+CR.size.length+')');}}
+    var tws=wb.Sheets['Temperature'];
+    if(tws){var rows=readSheet(tws).filter(function(r){return pick(r,'Code (CC)','Code','code');});
+      if(rows.length){CR.temp=rows.map(function(r){return{code:pick(r,'Code (CC)','Code','code'),characteristic:pick(r,'Characteristic','characteristic'),tempRange:pick(r,'Temp Range','Temp range','tempRange'),capChange:pick(r,'Cap Change (max)','Cap Change','capChange'),ratedTemp:pick(r,'Rated Temp (max)','Rated Temp','ratedTemp'),notes:pick(r,'Notes','notes')};});
+        TEMP_TABLE=CR.temp.map(function(r){
+  /* Build alias list from Characteristic (may contain comma/slash-separated names)
+     PLUS an optional dedicated Aliases column for extra alternate names */
+  var fromChar=(r.characteristic||'').toUpperCase().split(/[\/,，;\s]+/).map(function(s){return s.trim();}).filter(Boolean);
+  var fromAlias=(r.aliases||'').toUpperCase().split(/[\/,，;\s]+/).map(function(s){return s.trim();}).filter(Boolean);
+  var aliases=fromChar.concat(fromAlias).filter(function(v,i,a){return v&&a.indexOf(v)===i;});
+  return{code:r.code.toUpperCase(),char:r.characteristic,aliases:aliases,range:r.tempRange,tol:r.capChange};
+});loaded.push('Temperature ('+CR.temp.length+')');}}
+    var tolws=wb.Sheets['Tolerance'];
+    if(tolws){var rows=readSheet(tolws).filter(function(r){return pick(r,'Code (E)','Code','code');});
+      if(rows.length){CR.tolerance=rows.map(function(r){return{code:pick(r,'Code (E)','Code','code'),tolerance:pick(r,'Tolerance','tolerance'),appliesTo:pick(r,'Applies to','Applies To','appliesTo'),notes:pick(r,'Notes','notes')};});
+        TOL_TABLE=CR.tolerance.map(function(r){var tolAliases=(r.tolerance||'').toUpperCase().split(/[\/,，]+/).map(function(s){return s.trim().replace(/[±%\s]/g,'');}).filter(Boolean);return{code:r.code.toUpperCase(),t:r.tolerance,tolAliases:tolAliases};});loaded.push('Tolerance ('+CR.tolerance.length+')');}}
+    var msg=loaded.length?loaded.join(' · '):'⚠ No recognised sheets found — check sheet names: Voltage, Size, Temperature, Tolerance';
+    document.getElementById('box-coderef').classList.toggle('loaded',loaded.length>0);
+    document.getElementById('coderef-name').textContent=file.name;
+    document.getElementById('coderef-desc').textContent=msg;
+    document.getElementById('coderef-status').textContent=msg;
+    renderHints();
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function renderHints(){
+  /* voltage */
+  var vb=document.getElementById('hint-voltage');
+  var vrows='';
+  for(var i=0;i<CR.voltage.length;i+=2){
+    var a=CR.voltage[i],b=CR.voltage[i+1]||{};
+    vrows+='<tr><td class="code-cell">'+(a.code||'')+'</td><td style="color:var(--tx2)">'+(a.voltage||'')+'</td><td style="color:var(--tx3);font-size:11px">'+(a.notes||'')+'</td>'+(b.code?'<td class="code-cell">'+b.code+'</td><td style="color:var(--tx2)">'+b.voltage+'</td><td style="color:var(--tx3);font-size:11px">'+(b.notes||'')+'</td>':'<td colspan="3"></td>')+'</tr>';
+  }
+  vb.innerHTML=vrows||'<tr><td colspan="6" style="color:var(--tx3);text-align:center;padding:1rem">Upload code reference file to populate</td></tr>';
+  var sb=document.getElementById('hint-size');
+  sb.innerHTML=CR.size.map(function(r){return'<tr><td class="code-cell">'+(r.code||'')+'</td><td style="color:var(--tx2)">'+(r.eia||'')+'</td><td style="color:var(--tx3)">'+(r.metric||'')+'</td><td style="color:var(--tx3);font-size:11px">'+(r.lw||'')+'</td><td style="color:var(--tx3);font-size:11px">'+(r.notes||'')+'</td></tr>';}).join('')||'<tr><td colspan="5" style="color:var(--tx3);text-align:center;padding:1rem">Upload code reference file</td></tr>';
+  var tb=document.getElementById('hint-temp');
+  tb.innerHTML=CR.temp.map(function(r){
+    var charDisplay=(r.characteristic||'')+(r.aliases?'<span style="color:var(--tx3);font-size:10px"> / '+r.aliases+'</span>':'');
+    return'<tr><td class="code-cell">'+(r.code||'')+'</td><td style="color:var(--tx2)">'+charDisplay+'</td><td style="color:var(--tx3)">'+(r.tempRange||'')+'</td><td style="color:var(--tx3)">'+(r.capChange||'')+'</td><td style="color:var(--tx3)">'+(r.ratedTemp||'')+'</td><td style="color:var(--tx3);font-size:11px">'+(r.notes||'')+'</td></tr>';}).join('')||'<tr><td colspan="6" style="color:var(--tx3);text-align:center;padding:1rem">Upload code reference file</td></tr>';
+  var tolb=document.getElementById('hint-tol');
+  var tolrows='';
+  for(var i=0;i<CR.tolerance.length;i+=2){
+    var a=CR.tolerance[i],b=CR.tolerance[i+1]||{};
+    tolrows+='<tr><td class="code-cell">'+(a.code||'')+'</td><td style="color:var(--tx2)">'+(a.tolerance||'')+'</td><td style="color:var(--tx3);font-size:11px">'+(a.appliesTo||'')+'</td>'+(b.code?'<td class="code-cell">'+b.code+'</td><td style="color:var(--tx2)">'+b.tolerance+'</td><td style="color:var(--tx3);font-size:11px">'+(b.appliesTo||'')+'</td>':'<td colspan="3"></td>')+'</tr>';
+  }
+  tolb.innerHTML=tolrows||'<tr><td colspan="6" style="color:var(--tx3);text-align:center;padding:1rem">Upload code reference file</td></tr>';
+}
+
+/* ============================================================ COO REFERENCE ============================================================ */
+var COO_TABLE=[];
+function handleCOORef(input){
+  var file=input.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var wb=XLSX.read(e.target.result,{type:'array'});
+    var ws=wb.Sheets[wb.SheetNames[0]];
+    var data=XLSX.utils.sheet_to_json(ws,{defval:''});
+    COO_TABLE=data;
+    document.getElementById('box-cooref').classList.add('loaded');
+    document.getElementById('cooref-name').textContent=file.name;
+    document.getElementById('cooref-desc').textContent=data.length+' countries loaded';
+    document.getElementById('cooref-status').textContent='COO reference: '+data.length+' entries';
+    renderCOO();
+  };
+  reader.readAsArrayBuffer(file);
+}
+function renderCOO(){
+  var tb=document.getElementById('hint-coo');
+  if(!COO_TABLE.length){tb.innerHTML='<tr><td colspan="3" style="color:var(--tx3);text-align:center;padding:1rem">Upload COO reference file above</td></tr>';return;}
+  var cols=Object.keys(COO_TABLE[0]||{});
+  var cCol=cols[0]||'Country',kCol=cols[1]||'',nCol=cols[2]||'';
+  tb.innerHTML=COO_TABLE.map(function(r){
+    return'<tr><td style="font-weight:500;color:var(--tx1)">'+String(r[cCol]||'')+'</td>'
+      +'<td class="code-cell">'+String(r[kCol]||'')+'</td>'
+      +'<td style="color:var(--tx3);font-size:11px">'+String(r[nCol]||'')+'</td></tr>';
+  }).join('');
+}
+
+/* ============================================================ CAPACITANCE MATH ============================================================ */
+function parseCapToPf(s){
+  if(!s)return null;
+  s=s.trim().replace(/\s+/g,'').replace(/\u00b5/g,'u').replace(/\u03bc/g,'u').replace(/µ/g,'u').replace(/μ/g,'u').toLowerCase();
+  var m=s.match(/^([0-9]*\.?[0-9]+)\s*(uf|nf|pf|f)?$/);
+  if(!m)return null;
+  var v=parseFloat(m[1]),u=m[2]||'uf';
+  if(u==='f')return v*1e12;if(u==='uf')return v*1e6;if(u==='nf')return v*1e3;if(u==='pf')return v;
+  return null;
+}
+function pfToCode(pf){
+  if(pf===null||isNaN(pf)||pf<=0)return null;
+  var exp=Math.floor(Math.log10(pf))-1;if(exp<0)exp=0;
+  var sig=Math.round(pf/Math.pow(10,exp));
+  if(sig>=100){sig=Math.round(sig/10);exp++;}
+  if(sig<10||exp<0)return null;
+  return String(sig)+String(exp);
+}
+function capCodeToPf(code){if(!code||code.length!==3)return null;return parseInt(code.substring(0,2))*Math.pow(10,parseInt(code[2]));}
+function fmtPf(pf){
+  if(pf===null)return'—';
+  if(pf>=1e6)return(pf/1e6).toFixed(pf%1e6===0?0:2)+' µF';
+  if(pf>=1e3)return(pf/1e3).toFixed(pf%1e3===0?0:2)+' nF';
+  return pf+' pF';
+}
+function convertCap(){var v=document.getElementById('cap-input').value;var pf=parseCapToPf(v);var code=pfToCode(pf);document.getElementById('cap-output').textContent=code||'—';document.getElementById('cap-note').textContent=pf!==null?'= '+fmtPf(pf):'invalid';}
+
+/* ============================================================ SPEC PARSERS ============================================================ */
+function parseVoltCode(s){
+  /* Only resolves if VOLT_TABLE is loaded — never guesses */
+  if(!s||!VOLT_TABLE.length)return'';
+  s=s.replace(/\s/g,'').replace(/vdc|vac|v\(dc\)/gi,'V').toUpperCase();
+  var num=parseFloat(s.replace(/[A-Z]/g,''));if(isNaN(num))return'';
+  var best=null,bestDiff=Infinity;
+  VOLT_TABLE.forEach(function(r){var rv=parseFloat(r.v.replace(/[A-Z]/g,'').replace('K','000'));var diff=Math.abs(rv-num);if(diff<bestDiff){bestDiff=diff;best=r.code;}});
+  return best||'';
+}
+function parseSizeCode(s){
+  /* Only resolves if SIZE_TABLE is loaded — never passes through unknown codes */
+  if(!s||!SIZE_TABLE.length)return'';
+  s=s.trim().toUpperCase();
+  for(var i=0;i<SIZE_TABLE.length;i++){if(SIZE_TABLE[i].code===s)return s;}
+  for(var i=0;i<SIZE_TABLE.length;i++){
+    var aliases=SIZE_TABLE[i].eiaAliases||[SIZE_TABLE[i].eia.toUpperCase()];
+    for(var a=0;a<aliases.length;a++){if(aliases[a]===s)return SIZE_TABLE[i].code;}
+  }
+  return'';
+}
+function parseTempCodeExtended(s){
+  /* Only resolves if TEMP_TABLE is loaded — no fallback guessing */
+  if(!s||!TEMP_TABLE.length)return'';
+  var u=s.trim().toUpperCase().replace(/\s/g,'');
+  for(var i=0;i<TEMP_TABLE.length;i++){
+    var tc=TEMP_TABLE[i].code.toUpperCase();
+    var aliases=TEMP_TABLE[i].aliases||[TEMP_TABLE[i].char.toUpperCase()];
+    /* exact code match */
+    if(tc===u)return TEMP_TABLE[i].code;
+    /* check all aliases: exact match or 3-char variant (e.g. "X5R" matching alias "X5R" or code "X5") */
+    for(var a=0;a<aliases.length;a++){
+      var al=aliases[a];
+      if(al===u||al.replace(/\//g,'')===u)return TEMP_TABLE[i].code;
+      if(u.length===3&&u.substring(0,2)===tc)return TEMP_TABLE[i].code;
+      /* also match input against 2-char prefix of alias, e.g. input "X5" matches alias "X5R" */
+      if(al.length>=2&&al.substring(0,2)===u)return TEMP_TABLE[i].code;
+    }
+  }
+  return'';
+}
+function parseTempCode(s){return parseTempCodeExtended(s);}
+function parseTolCode(s){
+  /* Percentage numbers are always unambiguous; single-letter codes require TOL_TABLE */
+  if(!s)return'';
+  var sOrig=s.trim().toUpperCase().replace(/[±%\s]/g,'');
+  /* First check aliases in TOL_TABLE directly */
+  for(var i=0;i<TOL_TABLE.length;i++){
+    if(TOL_TABLE[i].code===sOrig)return TOL_TABLE[i].code;
+    var as=TOL_TABLE[i].tolAliases||[];
+    for(var a=0;a<as.length;a++){if(as[a]===sOrig)return TOL_TABLE[i].code;}
+  }
+  /* Numeric % value lookup */
+  var numMap={'0.1':'B','0.25':'C','0.5':'D','1':'F','2':'G','5':'J','10':'K','20':'M','80':'Z'};
+  if(numMap[sOrig]){
+    var mapped=numMap[sOrig];
+    if(!TOL_TABLE.length)return'';
+    for(var i=0;i<TOL_TABLE.length;i++){if(TOL_TABLE[i].code===mapped)return mapped;}
+  }
+  return'';
+}
+function parseCapCode(s){if(!s)return'';var pf=parseCapToPf(s);return pfToCode(pf)||'';}
+
+function parseFreetextToFields(raw){
+  if(!raw||!raw.trim())return{volt:'',size:'',temp:'',cap:'',tol:''};
+  var s=raw.replace(/[-\/]+/g,' ').replace(/\s+/g,' ').trim();
+  var tokens=s.split(/\s+/);
+  var volt='',size='',temp='',cap='',tol='';
+  tokens.forEach(function(tok){
+    /* strip trailing punctuation (commas, semicolons etc from comma-separated input) */
+    var t=tok.trim().replace(/[,;:\.]+$/,'');
+    /* normalise unicode µ → u so "1µF" matches same as "1uF" */
+    var tn=t.replace(/\u00b5/g,'u').replace(/\u03bc/g,'u');
+    if(!t)return;
+    if(!cap&&/^[0-9]*\.?[0-9]+(uf|nf|pf)$/i.test(tn)){var c=parseCapCode(tn);if(c)cap=c;return;}
+    if(!volt&&/^[0-9]*\.?[0-9]+(v|vdc|vac|v\(dc\))$/i.test(tn)){var v=parseVoltCode(tn);if(v)volt=v;return;}
+    if(!volt&&/^[0-9]+v[0-9]+$/i.test(tn)){var parts=tn.toUpperCase().split('V');var num=parseFloat(parts[0]+'.'+parts[1]);if(!isNaN(num)){var v2=parseVoltCode(num+'V');if(v2)volt=v2;}return;}
+    if(!tol&&/^[±+]?[0-9]*\.?[0-9]+%$/.test(tn)){var tc=parseTolCode(tn);if(tc)tol=tc;return;}
+    if(!tol&&/^[BCDFJKMZ]$/i.test(tn)){var tc2=parseTolCode(tn);if(tc2)tol=tc2;return;}
+    /* temp codes are always short (≤4 chars): X5R, C0G, BJ etc. Long tokens are PN fragments */
+    if(!temp&&tn.length<=4&&/^(x[0-9]|y[0-9]|z[0-9]|c0g|np0|b[0-9]|u2j|c0|bj)/i.test(tn)){var tc3=parseTempCodeExtended(tn);if(tc3)temp=tc3;return;}
+    if(!size&&/^[0-9]{3,4}$/.test(tn)){
+      var isSz=false;for(var i=0;i<SIZE_TABLE.length;i++){if(SIZE_TABLE[i].code===tn.toUpperCase()||SIZE_TABLE[i].eia===tn.toUpperCase()){isSz=true;break;}}
+      if(isSz){size=parseSizeCode(tn);return;}
+      if(tn.length===4&&tn[0]==='0'){size=parseSizeCode(tn);return;}
+    }
+  });
+  return{volt:volt,size:size,temp:temp,cap:cap,tol:tol};
+}
+
+function detectFormat(parts){return/[0-9](uf|nf|pf|v|r)/i.test(parts.join('').toLowerCase())?'human':'code';}
+
+function parseSpecLine(line){
+  var raw=line.trim();
+  var f=parseFreetextToFields(raw);
+  if(f.volt||f.size||f.temp||f.cap||f.tol)return{volt:f.volt,size:f.size,temp:f.temp,cap:f.cap,tol:f.tol,raw:raw};
+  var parts=raw.split(/[,,\t]+/).map(function(p){return p.trim();}).filter(Boolean);
+  if(parts.length<2)return{volt:'',size:'',temp:'',cap:'',tol:'',raw:raw};
+  var fmt=detectFormat(parts);var volt='',size='',temp='',cap='',tol='';
+  if(fmt==='human'){parts.forEach(function(p){if(/[0-9](uf|nf|pf|µf|μf)/i.test(p)){cap=parseCapCode(p);}else if(/[0-9](v|vdc|vac)$/i.test(p)||/^[0-9.]+v/i.test(p)){volt=parseVoltCode(p);}else if(/[0-9]%/.test(p)||/^[±+\-][0-9]/i.test(p)||/^[bcdfjkmz]$/i.test(p.trim())){tol=parseTolCode(p);}else if(/^(x[0-9]|y[0-9]|z[0-9]|c0g|np0|b[0-9]|u2)/i.test(p)){temp=parseTempCodeExtended(p);}else if(/^[0-9]{3,4}$/.test(p.trim())){size=parseSizeCode(p);}});}
+  else{volt=parts[0]||'';size=parts[1]||'';temp=parts[2]||'';cap=parts[3]||'';tol=parts[4]||'';}
+  return{volt:volt.toUpperCase(),size:size.toUpperCase(),temp:temp.toUpperCase(),cap:cap.toUpperCase(),tol:tol.toUpperCase(),raw:raw};
+}
+
+function buildPatternStr(v,s,t,c,tol){
+  /* Only show codes that were actually resolved; show ? for blanks */
+  var parts=[];
+  parts.push(v?'*'+v:'*?');
+  parts.push(s?'*'+s:'*?');
+  parts.push(t?'*'+t:'*?');
+  parts.push(c?'*'+c:'*?');
+  parts.push(tol?'*'+tol+'*':'*?*');
+  return parts.join('');
+}
+
+/* ============================================================ SINGLE SPEC PARSE & DISPLAY ============================================================ */
+var _singleParsed={volt:'',size:'',temp:'',cap:'',tol:''};
+
+function parseFreeText(){
+  var raw=document.getElementById('s-freetext').value;
+  var f=parseFreetextToFields(raw);
+  if(f.cap){var pf=capCodeToPf(f.cap);document.getElementById('s-cap-raw').value=pf?fmtPf(pf):f.cap;}
+  if(f.size)document.getElementById('s-size-raw').value=f.size;
+  if(f.volt){var vE=VOLT_TABLE.find(function(r){return r.code.toUpperCase()===f.volt.toUpperCase();});document.getElementById('s-volt-raw').value=vE?vE.v:f.volt;}
+  if(f.tol){var tE=TOL_TABLE.find(function(r){return r.code.toUpperCase()===f.tol.toUpperCase();});document.getElementById('s-tol-raw').value=tE?tE.t:f.tol;}
+  if(f.temp)document.getElementById('s-temp-raw').value=f.temp;
+  parseSingleSpec();
+}
+
+function parseSingleSpec(){
+  var capRaw=document.getElementById('s-cap-raw').value;
+  var sizeRaw=document.getElementById('s-size-raw').value;
+  var voltRaw=document.getElementById('s-volt-raw').value;
+  var tolRaw=document.getElementById('s-tol-raw').value;
+  var tempRaw=document.getElementById('s-temp-raw').value;
+  var volt=voltRaw?parseVoltCode(voltRaw):'';
+  var size=sizeRaw?parseSizeCode(sizeRaw):'';
+  var temp=tempRaw?parseTempCode(tempRaw):'';
+  var cap=capRaw?parseCapCode(capRaw):'';
+  var tol=tolRaw?parseTolCode(tolRaw):'';
+  _singleParsed={volt:volt,size:size,temp:temp,cap:cap,tol:tol};
+  document.getElementById('single-pattern-out').textContent=buildPatternStr(volt,size,temp,cap,tol);
+  var details=[];
+  if(capRaw&&cap)details.push('cap: '+capRaw+' → '+cap+' ('+fmtPf(capCodeToPf(cap))+')');
+  if(voltRaw&&volt)details.push('volt: '+voltRaw+' → '+volt);
+  if(tolRaw&&tol)details.push('tol: '+tolRaw+' → '+tol);
+  if(tempRaw&&temp)details.push('temp: '+tempRaw+' → '+temp);
+  document.getElementById('single-parse-detail').textContent=details.join(' · ');
+  document.getElementById('m-volt').value=volt;document.getElementById('m-size').value=size;
+  document.getElementById('m-temp').value=temp;document.getElementById('m-cap').value=cap;document.getElementById('m-tol').value=tol;
+  manualPattern();
+}
+
+function manualPattern(){
+  var v=document.getElementById('m-volt').value.trim().toUpperCase();var s=document.getElementById('m-size').value.trim().toUpperCase();
+  var t=document.getElementById('m-temp').value.trim().toUpperCase();var c=document.getElementById('m-cap').value.trim().toUpperCase();var tol=document.getElementById('m-tol').value.trim().toUpperCase();
+  document.getElementById('manual-pattern-out').textContent=buildPatternStr(v,s,t,c,tol);
+}
+function useManualPattern(){
+  _singleParsed={volt:document.getElementById('m-volt').value.trim().toUpperCase(),size:document.getElementById('m-size').value.trim().toUpperCase(),temp:document.getElementById('m-temp').value.trim().toUpperCase(),cap:document.getElementById('m-cap').value.trim().toUpperCase(),tol:document.getElementById('m-tol').value.trim().toUpperCase()};
+  document.getElementById('single-pattern-out').textContent=buildPatternStr(_singleParsed.volt,_singleParsed.size,_singleParsed.temp,_singleParsed.cap,_singleParsed.tol);
+  document.getElementById('single-parse-detail').textContent='Using manual override';
+}
+function clearSingle(){
+  ['s-freetext','s-cap-raw','s-size-raw','s-volt-raw','s-tol-raw','s-temp-raw','m-volt','m-size','m-temp','m-cap','m-tol'].forEach(function(id){document.getElementById(id).value='';});
+  _singleParsed={volt:'',size:'',temp:'',cap:'',tol:''};
+  document.getElementById('single-pattern-out').textContent='—';document.getElementById('single-parse-detail').textContent='';document.getElementById('manual-pattern-out').textContent='—';document.getElementById('single-results').innerHTML='';
+}
+
+/* ============================================================ LOOKUP MODE TOGGLE ============================================================ */
+var _lookupMode='spec';
+function setLookupMode(mode){
+  _lookupMode=mode;
+  ['spec','newpn','oldpn'].forEach(function(m){
+    document.getElementById('lsec-'+m).style.display=m===mode?'block':'none';
+    var btn=document.getElementById('lmode-'+m);
+    btn.className='grade-btn'+(m===mode?' active-any':'');
+  });
+  document.getElementById('single-results').innerHTML='';
+}
+
+/* ============================================================ NEW PN LOOKUP ============================================================ */
+function newPNLive(){
+  var v=document.getElementById('newpn-input').value.trim();
+  if(v.length>=3)newPNSearch();
+  else document.getElementById('newpn-result-card').innerHTML='';
+}
+function newPNSearch(){
+  var np=document.getElementById('newpn-input').value.trim().toUpperCase();
+  var div=document.getElementById('newpn-result-card');
+  if(!np){div.innerHTML='';return;}
+  if(!S.index.pn||!Object.keys(S.index.pn).length){div.innerHTML='<div class="empty">Build the search index first (Data setup tab).</div>';return;}
+  var entry=S.index.pn[np];
+  if(!entry){
+    var matches=[];var seen={};
+    Object.keys(S.index.pn).forEach(function(k){var e=S.index.pn[k];var key=e.newPN+'|'+e.oldPN;if(seen[key])return;seen[key]=1;if((e.newPN||'').toUpperCase().indexOf(np)!==-1)matches.push(e);});
+    if(!matches.length){div.innerHTML='<div class="empty">No New PN found matching "'+np+'"</div>';return;}
+    var rows=matches.map(function(m){var pr=resolvePrice(m);var orig=resolveOrigin(m);return Object.assign({},m,pr,{quality:qualityLabel(m.newPN),pattern:'(PN lookup)',countries:orig});});
+    rows.sort(recSort);
+    _showLookupResults(rows,rows.length+' match(es) for "'+np+'"');
+    return;
+  }
+  var pr=resolvePrice(entry);var orig=resolveOrigin(entry);
+  var q=qualityLabel(entry.newPN);var qc=q==='MA'?'b-ma':q==='MC'?'b-mc':q==='MS'?'b-ms':'b-na';
+  var bsc=pr.bestSource==='Quarterly'?'b-cd':pr.bestSource==='history'?'b-hist':'b-nf';
+  var isP01=(entry.newPN||'').toUpperCase().endsWith('P01');
+  div.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">'
+    +'<div>'
+      +'<div class="lbl">New PN</div><div style="font-family:var(--mono);font-size:14px;font-weight:600;color:var(--txinfo);margin-bottom:8px">'+(entry.newPN||'—')+(isP01?'  <span class="badge b-na01">&#9650; P01</span>':'')+'</div>'
+      +'<div class="lbl">Old PN pattern</div><div class="pattern-out" style="margin-bottom:8px;font-size:12px">'+(entry.oldPN||'—')+'</div>'
+      +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><span class="badge '+qc+'">'+q+'</span>'+recBadge(entry.rec||'')+'</div>'
+      +'<div class="g2" style="gap:8px;margin-bottom:8px"><div><div class="lbl">MOQ</div><div style="font-size:13px">'+(entry.moq||'—')+'</div></div><div><div class="lbl">Net weight</div><div style="font-size:13px">'+(entry.weight||'—')+'</div></div></div>'
+      +'<div class="lbl">Country of origin</div><div style="margin-top:2px">'+(orig.length?'<span style="color:var(--tx1)">'+orig.join('/')+'</span>':'<span style="color:var(--tx3)">—</span>')+'</div>'
+      +(entry.warn?'<div style="margin-top:10px">'+warnBadge(entry.warn||'',entry.replPN||'')+'</div>':'')
+    +'</div>'
+    +'<div>'
+      +'<div class="lbl">Quarterly price</div><div style="font-size:20px;font-weight:600;color:var(--txsuc);margin-bottom:6px">'+(pr.cd!==null?'$'+Number(pr.cd).toFixed(6):'—')+'</div>'
+      +(pr.cdCustPN?'<div class="note" style="margin-bottom:8px">Cust PN: '+pr.cdCustPN+'</div>':'')
+      +'<div class="lbl">History price (lowest)</div><div style="font-size:15px;font-weight:500;color:var(--txwarn);margin-bottom:4px">'+(pr.hist!==null?'$'+Number(pr.hist).toFixed(6):'—')+'</div>'
+      +(pr.histPN?'<div class="note" style="margin-bottom:2px">Quoted PN: '+pr.histPN+'</div>':'')
+      +(pr.histNote?'<div class="note" style="margin-bottom:8px">'+pr.histNote+'</div>':'')
+      +'<div style="margin-top:10px;padding:.75rem;background:var(--bg2);border-radius:var(--r10)">'
+        +'<div class="lbl">Best price</div>'
+        +'<div style="font-size:22px;font-weight:700;color:var(--tx1)">'+(pr.best!==null?'$'+Number(pr.best).toFixed(6):'—')+'</div>'
+        +(pr.best!==null?'<span class="badge '+bsc+'" style="margin-top:4px;display:inline-block">'+pr.bestSource+'</span>':'')
+      +'</div>'
+    +'</div>'
+  +'</div>';
+}
+function clearNewPN(){document.getElementById('newpn-input').value='';document.getElementById('newpn-result-card').innerHTML='';}
+
+/* ============================================================ OLD PN LOOKUP ============================================================ */
+function oldPNLive(){
+  var v=document.getElementById('oldpn-input').value.trim();
+  if(v.length>=3)oldPNSearch();
+  else document.getElementById('oldpn-result-card').innerHTML='';
+}
+function oldPNSearch(){
+  var query=document.getElementById('oldpn-input').value.trim().toUpperCase();
+  var div=document.getElementById('oldpn-result-card');
+  if(!query){div.innerHTML='';return;}
+  if(!S.index.pn||!Object.keys(S.index.pn).length){div.innerHTML='<div class="empty">Build the search index first (Data setup tab).</div>';return;}
+  var matches=[];var seen={};var normQ=normalizePN(query);
+  Object.keys(S.index.pn).forEach(function(k){
+    var e=S.index.pn[k];var key=e.newPN+'|'+e.oldPN;if(seen[key])return;seen[key]=1;
+    var op=(e.oldPN||'').toUpperCase();
+    if(op.indexOf(query)!==-1||normalizePN(op).indexOf(normQ)!==-1)matches.push(e);
+  });
+  if(!matches.length){div.innerHTML='<div class="empty">No Old PN found matching "'+query+'"</div>';return;}
+  var rows=matches.map(function(m){var pr=resolvePrice(m);var orig=resolveOrigin(m);return Object.assign({},m,pr,{quality:qualityLabel(m.newPN),pattern:'(PN lookup)',countries:orig});});
+  rows.sort(recSort);
+  _showLookupResults(rows,rows.length+' match(es) for old PN "'+query+'"');
+}
+function clearOldPN(){document.getElementById('oldpn-input').value='';document.getElementById('oldpn-result-card').innerHTML='';}
+
+/* ============================================================ GRADE TOGGLE ============================================================ */
+function setGrade(ctx,btn){
+  var g=btn.getAttribute('data-grade');gradeFilter[ctx]=g;
+  var container=document.getElementById(ctx+'-grade-toggle');
+  container.querySelectorAll('.grade-btn').forEach(function(b){b.className='grade-btn';if(b===btn){if(g==='ANY')b.className='grade-btn active-any';else if(g==='MS')b.className='grade-btn active-ms';else if(g==='MC')b.className='grade-btn active-mc';else if(g==='MA')b.className='grade-btn active-ma';}});
+}
+
+/* ============================================================ PN NORMALIZATION ============================================================ */
+function normalizePN(raw){
+  if(!raw)return'';var s=String(raw).trim().toUpperCase().replace(/\s+/g,'');
+  var match=s.match(/([0-9][A-Z0-9]*MK.+)/i);if(match)return match[1];return s;
+}
+
+/* ============================================================ FILE UPLOAD ============================================================ */
+var colSets={pn:['col-newpn','col-oldpn','col-moq','col-weight','col-rec','col-warn','col-replpn'],cd:['cd-col-pn','cd-col-price','cd-col-custpn'],hist:['hist-col-pn','hist-col-price','hist-col-note'],origin:['org-col-pn','org-col-country']};
+function triggerFile(id){document.getElementById(id).click();}
+function handleFile(input,type){
+  var file=input.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var wb=XLSX.read(e.target.result,{type:'array',cellDates:true});
+    var ws=wb.Sheets[wb.SheetNames[0]];
+    /* Skip title row (row 1) and instruction row (row 2) — real headers are on row 3.
+       range:2 means "start reading from the 3rd row (0-indexed row 2)" which treats
+       row 3 as headers and row 4+ as data. Falls back to row 1 if no title rows exist. */
+    var data=XLSX.utils.sheet_to_json(ws,{defval:'',raw:true,range:2});
+    if(!data.length||!Object.keys(data[0]||{}).length){
+      /* Fallback: file has no title/instruction rows — use row 1 as headers */
+      data=XLSX.utils.sheet_to_json(ws,{defval:'',raw:true});
+    }
+    /* Sanitise column keys: strip newlines, leading/trailing spaces that Excel
+       wrap_text cells produce — ensures "New PN\n(Row A)" matches as "New PN" */
+    data=data.map(function(row){
+      var clean={};
+      Object.keys(row).forEach(function(k){
+        var cleanKey=String(k).replace(/\r?\n/g,' ').replace(/\s{2,}/g,' ').trim();
+        clean[cleanKey]=row[k];
+      });
+      return clean;
+    });
+    /* Convert any Date objects and Excel serial numbers to readable strings */
+    data=data.map(function(row){
+      var out={};
+      Object.keys(row).forEach(function(k){
+        var v=row[k];
+        if(v instanceof Date){
+          /* Format as YYYY-MM-DD */
+          var y=v.getFullYear(),m=String(v.getMonth()+1).padStart(2,'0'),d=String(v.getDate()).padStart(2,'0');
+          out[k]=y+'-'+m+'-'+d;
+        } else if(typeof v==='number'&&v>40000&&v<60000&&String(k).toLowerCase().match(/date|time|day/)){
+          /* Likely an Excel date serial in a date-named column — convert */
+          var dt=new Date(Math.round((v-25569)*86400*1000));
+          var y=dt.getUTCFullYear(),m=String(dt.getUTCMonth()+1).padStart(2,'0'),d=String(dt.getUTCDate()).padStart(2,'0');
+          out[k]=y+'-'+m+'-'+d;
+        } else {
+          out[k]=v;
+        }
+      });
+      return out;
+    });
+    var cols=Object.keys(data[0]||{});
+    if(type==='pn'){S.pnData=data;document.getElementById('stat-pn').textContent=data.length.toLocaleString();}
+    else if(type==='cd'){S.cdData=data;document.getElementById('stat-cd').textContent=data.length.toLocaleString();}
+    else if(type==='hist'){S.histData=data;document.getElementById('stat-hist').textContent=data.length.toLocaleString();}
+    else if(type==='origin'){S.originData=data;document.getElementById('stat-origin').textContent=data.length.toLocaleString();}
+    /* populateCols MUST run before browser renders so column selects are set */
+    populateCols(type,cols);
+    var bx=document.getElementById('box-'+type);if(bx)bx.classList.add('loaded');
+    document.getElementById(type+'-name').textContent=file.name;
+    document.getElementById(type+'-desc').textContent=data.length.toLocaleString()+' rows loaded';
+    /* Now safe to render browsers — populateCols has set column select values */
+    try{if(type==='cd')renderCDBrowser();}catch(e){console.warn('CD browser render:',e);}
+    try{if(type==='hist')renderHistBrowser();}catch(e){console.warn('Hist browser render:',e);}
+    try{if(type==='pn')renderPNMaster();}catch(e){console.warn('PN master render:',e);}
+    try{if(type==='origin')renderPNMaster();}catch(e){console.warn('PN master origin refresh:',e);}
+  };
+  reader.readAsArrayBuffer(file);
+}
+function populateCols(type,cols){
+  var saved=loadSettings();
+  (colSets[type]||[]).forEach(function(id){
+    var sel=document.getElementById(id);
+    var isOpt=id.includes('moq')||id.includes('weight')||id.includes('rec')||id.includes('price')||id.includes('note')||id.includes('custpn');
+    sel.innerHTML='<option value="">'+(isOpt?'-- none --':'-- select --')+'</option>'+cols.map(function(c){return'<option value="'+c+'">'+c+'</option>';}).join('');
+    if(saved&&saved[id]&&cols.includes(saved[id]))sel.value=saved[id];
+  });
+}
+
+/* ============================================================ SETTINGS ============================================================ */
+var ALL_COLS=['col-newpn','col-oldpn','col-moq','col-weight','col-rec','col-warn','col-replpn','cd-col-pn','cd-col-price','cd-col-custpn','hist-col-pn','hist-col-price','hist-col-note','org-col-pn','org-col-country'];
+function saveSettings(){var s={};ALL_COLS.forEach(function(id){s[id]=document.getElementById(id).value;});try{localStorage.setItem(KEY,JSON.stringify(s));flash('Settings saved');}catch(e){flash('Could not save');}}
+function autoSave(){try{var s={};ALL_COLS.forEach(function(id){s[id]=document.getElementById(id).value;});localStorage.setItem(KEY,JSON.stringify(s));flash('Auto-saved');}catch(e){}}
+function loadSettings(){try{var v=localStorage.getItem(KEY);return v?JSON.parse(v):null;}catch(e){return null;}}
+function clearSettings(){try{localStorage.removeItem(KEY);flash('Settings cleared');}catch(e){}}
+function flash(msg){var el=document.getElementById('save-ind');el.innerHTML='<span class="sdot"></span>'+msg;setTimeout(function(){el.innerHTML='';},2200);}
+
+/* ============================================================ RECOMMENDATION HELPER ============================================================ */
+function recBadge(rec){
+  if(!rec)return'';
+  var r=String(rec).trim();
+  if(r==='Standard')return'<span class="badge b-std">&#9733;&#9733; Standard</span>';
+  if(r==='Standard (open)')return'<span class="badge b-std2">&#9733; Standard (open)</span>';
+  if(r)return'<span class="badge b-na" style="font-size:10px">'+r+'</span>';
+  return'';
+}
+function recSort(a,b){
+  /* P01 suffix = top priority; then Standard; then Standard (open); then others */
+  function score(r){
+    var isP01=(r.newPN||'').toUpperCase().endsWith('P01');if(isP01)return 0;
+    var rec=r.rec||'';if(rec==='Standard')return 1;if(rec==='Standard (open)')return 2;return 3;
+  }
+  return score(a)-score(b);
+}
+
+/* ============================================================ BUILD INDEX ============================================================ */
+function buildIndex(){
+  var idx={pn:{},pnByOld:{},cd:{},hist:{},origin:{}};
+  var cNew=document.getElementById('col-newpn').value;var cOld=document.getElementById('col-oldpn').value;
+  var cMoq=document.getElementById('col-moq').value;var cWt=document.getElementById('col-weight').value;var cRec=document.getElementById('col-rec').value;
+  var cWarn=document.getElementById('col-warn').value;var cRepl=document.getElementById('col-replpn').value;
+  S.pnData.forEach(function(row){
+    var np=str(row[cNew]);var op=cOld?normalizePN(str(row[cOld])):np;if(!np&&!op)return;
+    var entry={newPN:np||op,oldPN:op||np,moq:cMoq?String(row[cMoq]||''):'',weight:cWt?String(row[cWt]||''):'',rec:cRec?String(row[cRec]||''):'',warn:cWarn?String(row[cWarn]||''):'',replPN:cRepl?String(row[cRepl]||''):''};
+    /* index by new PN — one entry per new PN */
+    if(np)idx.pn[np]=entry;
+    /* index by old PN — keep ALL grade variants as an array so grade filter works */
+    [op,normalizePN(op)].filter(function(k,i,a){return k&&a.indexOf(k)===i;}).forEach(function(k){
+      if(!idx.pnByOld[k])idx.pnByOld[k]=[];
+      if(!idx.pnByOld[k].find(function(e){return e.newPN===entry.newPN;}))
+        idx.pnByOld[k].push(entry);
+    });
+  });
+  var cdPN=document.getElementById('cd-col-pn').value;var cdPr=document.getElementById('cd-col-price').value;var cdCust=document.getElementById('cd-col-custpn').value;
+  if(cdPN&&cdPr){S.cdData.forEach(function(row){var keys=[str(row[cdPN]),normalizePN(str(row[cdPN]))].filter(Boolean);var pr=parseFloat(row[cdPr]);var custPN=cdCust?String(row[cdCust]||''):'';if(!isNaN(pr))keys.forEach(function(k){if(k)idx.cd[k]={price:pr,custPN:custPN};});}); }
+  var hPN=document.getElementById('hist-col-pn').value;var hPr=document.getElementById('hist-col-price').value;var hNote=document.getElementById('hist-col-note').value;
+  if(hPN&&hPr){S.histData.forEach(function(row){var rawPN=str(row[hPN]);var normPN=normalizePN(rawPN);var pr=parseFloat(row[hPr]);var note=hNote?String(row[hNote]||''):'';if(!isNaN(pr)){[rawPN,normPN].filter(Boolean).forEach(function(k){if(!idx.hist[k]||pr<idx.hist[k].price)idx.hist[k]={price:pr,quotedPN:rawPN,note:note};});}});}
+  var oPN=document.getElementById('org-col-pn').value;var oCtry=document.getElementById('org-col-country').value;
+  if(oPN&&oCtry){S.originData.forEach(function(row){var pn=str(row[oPN]);var ct=String(row[oCtry]||'').trim();if(!pn||!ct)return;if(!idx.origin[pn])idx.origin[pn]=[];if(!idx.origin[pn].includes(ct))idx.origin[pn].push(ct);});}
+  S.index=idx;
+  document.getElementById('index-status').textContent=Object.keys(idx.pn).length+' new PNs · '+Object.keys(idx.pnByOld).length+' old PN keys · '+Object.keys(idx.cd).length+' Quarterly · '+Object.keys(idx.hist).length+' history · '+Object.keys(idx.origin).length+' origin entries';
+  renderCDBrowser();renderHistBrowser();renderPNMaster();
+}
+
+function str(v){return String(v==null?'':v).trim().toUpperCase();}
+/* Round UP to n decimal places (ceiling) */
+function roundUp(n,dec){var f=Math.pow(10,dec);return(Math.ceil(n*f)/f).toFixed(dec);}
+function escRe(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+
+/* ============================================================ PATTERN MATCHING ============================================================ */
+function matchPattern(volt,size,temp,cap,tol,grade){
+  var parts=[];if(volt)parts.push(escRe(volt));if(size)parts.push(escRe(size));if(temp)parts.push(escRe(temp));if(cap)parts.push(escRe(cap));if(tol)parts.push(escRe(tol));
+  var re=parts.length?new RegExp(parts.join('.*'),'i'):null;
+  var pat=buildPatternStr(volt,size,temp,cap,tol);var seen={};var out=[];
+  /* Search new PN index (keyed by new PN string) */
+  Object.keys(S.index.pn||{}).forEach(function(pn){
+    var e=S.index.pn[pn];var key=e.newPN+'|'+e.oldPN;if(seen[key])return;
+    if(grade&&grade!=='ANY'){var prefix=(e.newPN||'').substring(0,2).toUpperCase();if(prefix!==grade)return;}
+    if(!re||(re.test(e.oldPN||'')||re.test(e.newPN||''))){seen[key]=1;out.push(e);}
+  });
+  /* Also search old PN index to catch entries that only have old PN */
+  Object.keys(S.index.pnByOld||{}).forEach(function(op){
+    (S.index.pnByOld[op]||[]).forEach(function(e){
+      var key=e.newPN+'|'+e.oldPN;if(seen[key])return;
+      if(grade&&grade!=='ANY'){var prefix=(e.newPN||'').substring(0,2).toUpperCase();if(prefix!==grade)return;}
+      if(!re||(re.test(e.oldPN||'')||re.test(e.newPN||''))){seen[key]=1;out.push(e);}
+    });
+  });
+  return{pattern:pat,matches:out};
+}
+
+/* ── pickBest: from all matches for one SPEC, return single best entry ──
+   Priority: requested grade > P01 > Standard > Standard (open) > has price > new PN style
+   Falls back to old-style PN (SS AmkBBB...) only if no new PN exists */
+function pickBest(matches,grade){
+  if(!matches.length)return null;
+  var rows=matches.map(function(m){
+    var pr=resolvePrice(m);var orig=resolveOrigin(m);
+    return Object.assign({},m,pr,{quality:qualityLabel(m.newPN),countries:orig,warn:m.warn||'',replPN:m.replPN||''});
+  });
+  var GRADES=['MA','MC','MS'];
+  rows.sort(function(a,b){
+    var aPrefix=(a.newPN||'').substring(0,2).toUpperCase();
+    var bPrefix=(b.newPN||'').substring(0,2).toUpperCase();
+    /* 1. If grade filter active, exact match first */
+    if(grade&&grade!=='ANY'){
+      var ag=(aPrefix===grade?0:1),bg=(bPrefix===grade?0:1);
+      if(ag!==bg)return ag-bg;
+    }
+    /* 2. New PN (MS/MC/MA prefix) over old-style PN */
+    var aIsNew=GRADES.includes(aPrefix)?0:1;
+    var bIsNew=GRADES.includes(bPrefix)?0:1;
+    if(aIsNew!==bIsNew)return aIsNew-bIsNew;
+    /* 3. P01 suffix */
+    var an=(a.newPN||'').toUpperCase().endsWith('P01')?0:1;
+    var bn=(b.newPN||'').toUpperCase().endsWith('P01')?0:1;
+    if(an!==bn)return an-bn;
+    /* 4. Recommendation rank */
+    var rs=recSort(a,b);if(rs)return rs;
+    /* 5. Has price */
+    return(a.best!==null?0:1)-(b.best!==null?0:1);
+  });
+  return rows[0];
+}
+
+/* ============================================================ PRICE & ORIGIN ============================================================ */
+function resolvePrice(entry){
+  var cands=[entry.oldPN,entry.newPN,normalizePN(entry.oldPN),normalizePN(entry.newPN)].filter(function(v,i,a){return v&&a.indexOf(v)===i;});
+  var cd=null,cdCustPN='',hist=null,histPN='',histNote='';
+  cands.forEach(function(pn){
+    if(cd===null&&S.index.cd&&S.index.cd[pn]!==undefined){cd=S.index.cd[pn].price;cdCustPN=S.index.cd[pn].custPN||'';}
+    if(hist===null&&S.index.hist&&S.index.hist[pn]!==undefined){hist=S.index.hist[pn].price;histPN=S.index.hist[pn].quotedPN||pn;histNote=S.index.hist[pn].note||'';}
+  });
+  var best=cd!==null?cd:(hist!==null?hist:null);
+  var bestSource=cd!==null?'Quarterly':(hist!==null?'history':'not found');
+  return{cd:cd,cdCustPN:cdCustPN,hist:hist,histPN:histPN,histNote:histNote,best:best,bestSource:bestSource};
+}
+function resolveOrigin(entry){
+  var cands=[entry.oldPN,entry.newPN,normalizePN(entry.oldPN)].filter(function(v,i,a){return v&&a.indexOf(v)===i;});
+  var out=[];cands.forEach(function(pn){var list=S.index.origin&&S.index.origin[pn];if(list)list.forEach(function(c){if(!out.includes(c))out.push(c);});});return out;
+}
+function qualityLabel(newPN){
+  if(!newPN)return'—';
+  var p=str(newPN).substring(0,2);
+  if(p==='MA')return'MA';if(p==='MC')return'MC';if(p==='MS')return'MS';
+  /* Detect "SS AmkBBB..." style old PN with series prefix */
+  if(/^[A-Z]{2}\s/i.test(String(newPN).trim()))return'Old PN';
+  /* Detect normalised old PN AmkBBBCCDDDE style */
+  if(/^[0-9][A-Z0-9]*MK/i.test(String(newPN).trim()))return'Old PN';
+  return'—';
+}
+
+/* ============================================================ BUILD RESULT ROWS ============================================================ */
+function buildRows(matches,pattern){
+  return matches.map(function(m){
+    var pr=resolvePrice(m);var orig=resolveOrigin(m);
+    return Object.assign({},m,pr,{quality:qualityLabel(m.newPN),pattern:pattern,countries:orig});
+  }).sort(function(a,b){
+    var pa=(a.best===null?1:0)-(b.best===null?1:0);if(pa)return pa;
+    return recSort(a,b)||((['MA','MC','MS'].indexOf(a.quality))-(['MA','MC','MS'].indexOf(b.quality)));
+  });
+}
+
+/* ============================================================ ROW HTML ============================================================ */
+/* Warning mark display */
+function warnBadge(warn,replPN){
+  if(!warn)return'';
+  var marks=warn.split(/[,，;\/]+/).map(function(s){return s.trim();}).filter(Boolean);
+  /* Named colours for the 3 original types; new labels cycle through dynamic palette */
+  var namedCls={'Restriction A':'b-warn-ctrl','Restriction B':'b-warn-cu','Restriction C':'b-warn-resin'};
+  var dynPalette=['b-warn-d0','b-warn-d1','b-warn-d2','b-warn-d3','b-warn-d4','b-warn-d5'];
+  var dynIdx=0;
+  var html=marks.map(function(m){
+    var cls=namedCls[m]||(dynPalette[dynIdx++%dynPalette.length]);
+    return'<span class="warn-icon '+cls+'">⚠ '+m+'</span>';
+  }).join(' ');
+  /* Show replacement PN whenever replPN is filled, regardless of warning type */
+  if(replPN){
+    html+='<br><span class="repl-pn">→ '+replPN+'</span>';
+  }
+  return html;
+}
+function rowHtml(r){
+  var qc=r.quality==='MA'?'b-ma':r.quality==='MC'?'b-mc':r.quality==='MS'?'b-ms':'b-na';
+  var bsc=r.bestSource==='Quarterly'?'b-cd':r.bestSource==='history'?'b-hist':'b-nf';
+  var orig=r.countries&&r.countries.length?r.countries.join('/'):'—';
+  /* Merged price cell: best price prominent, Quarterly and history below as sub-info */
+  var priceCell='<span style="color:var(--tx3)">—</span>';
+  if(r.best!==null){
+    priceCell='<strong style="font-size:13px">$'+Number(r.best).toFixed(6)+'</strong>'
+      +' <span class="badge '+bsc+'" style="font-size:9px">'+r.bestSource+'</span>';
+    if(r.cd!==null)priceCell+='<span class="price-source">Quarterly: $'+Number(r.cd).toFixed(6)+(r.cdCustPN?' ('+r.cdCustPN+')':'')+'</span>';
+    if(r.hist!==null)priceCell+='<span class="price-source">Hist: $'+Number(r.hist).toFixed(6)+(r.histPN?' · '+r.histPN:'')+'</span>';
+    if(r.histNote)priceCell+='<span class="price-source" style="color:var(--tx3);font-style:italic;font-size:9px">'+r.histNote+'</span>';
+  }
+  /* Merged MOQ + Weight cell */
+  var moqWt=(r.moq||'—')+' <span style="color:var(--tx3);font-size:10px">/ '+(r.weight?r.weight+' mg':'—')+'</span>';
+  var isP01=(r.newPN||'').toUpperCase().endsWith('P01');
+  var npDisplay='<span class="badge '+qc+'" style="font-family:var(--mono);font-size:10px">'+(r.newPN||'—')+'</span>'+(isP01?' <span class="badge b-na01">&#9650;</span>':'');
+  var warnCell=warnBadge(r.warn||'',r.replPN||'');
+  return'<tr>'
+    +'<td style="font-family:var(--mono);font-size:10px;color:var(--tx3);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+r.pattern+'">'+r.pattern+'</td>'
+    +'<td style="font-family:var(--mono);font-size:10px;white-space:nowrap">'+(r.oldPN||'—')+'</td>'
+    +'<td style="white-space:nowrap">'+npDisplay+'</td>'
+    +'<td><span class="badge '+qc+'">'+(r.quality||'—')+'</span></td>'
+    +'<td>'+recBadge(r.rec||'')+'</td>'
+    +'<td class="price-block">'+priceCell+'</td>'
+    +'<td style="white-space:nowrap;color:var(--tx2)">'+moqWt+'</td>'
+    +'<td style="color:var(--tx2);font-size:11px">'+orig+'</td>'
+    +'<td>'+(warnCell||'<span style="color:var(--tx3)">—</span>')+'</td>'
+    +'</tr>';
+}
+function renderTable(rows){return'<div style="overflow-x:auto;margin-top:.75rem"><table class="rt"><thead><tr>'
+  +'<th style="min-width:80px">Pattern</th><th style="min-width:100px">Old PN</th>'
+  +'<th style="min-width:120px">New PN</th><th>Grade</th><th>Recommendation</th>'
+  +'<th style="min-width:130px">Price (Best / Quarterly / History)</th>'
+  +'<th>MOQ / Weight</th><th>Origin</th><th style="min-width:100px">⚠ Warning</th>'
+  +'</tr></thead><tbody>'+rows.map(rowHtml).join('')+'</tbody></table></div>';}
+
+/* ============================================================ SINGLE SEARCH ============================================================ */
+function singleSearch(){
+  var p=_singleParsed;
+  if(!p.volt&&!p.size&&!p.temp&&!p.cap&&!p.tol){alert('Enter at least one SPEC field.');return;}
+  if(!S.index.pn||!Object.keys(S.index.pn).length){alert('Build the search index first (Data setup tab).');return;}
+  var res=matchPattern(p.volt,p.size,p.temp,p.cap,p.tol,gradeFilter.single);
+  var div=document.getElementById('single-results');
+  if(!res.matches.length){div.innerHTML='<div class="empty">No PN found matching <code>'+res.pattern+'</code>'+(gradeFilter.single!=='ANY'?' with grade '+gradeFilter.single:'')+'</div>';return;}
+  var rows=buildRows(res.matches,res.pattern);
+  addToResults(rows);
+  _showLookupResults(rows,rows.length+' match(es) — also added to Results tab');
+  updateCounts();
+}
+
+/* ============================================================ BATCH ============================================================ */
+var _batchMode='excel';var _batchFileData=[];
+function switchBatchTab(mode){_batchMode=mode;document.getElementById('btab-excel').classList.toggle('active',mode==='excel');document.getElementById('btab-text').classList.toggle('active',mode==='text');document.getElementById('bmode-excel').style.display=mode==='excel'?'block':'none';document.getElementById('bmode-text').style.display=mode==='text'?'block':'none';}
+function handleBatchFile(input){
+  var file=input.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var wb=XLSX.read(e.target.result,{type:'array'});var ws=wb.Sheets[wb.SheetNames[0]];
+    var data=XLSX.utils.sheet_to_json(ws,{defval:''});_batchFileData=data;
+    var cols=Object.keys(data[0]||{});
+    var sel=document.getElementById('batch-col-spec');
+    sel.innerHTML='<option value="">-- select column --</option>'+cols.map(function(c){return'<option value="'+c+'">'+c+'</option>';}).join('');
+    var likely=cols.find(function(c){return['spec','description','part description','part name','component','item','request','mlcc','capacitor'].some(function(k){return c.toLowerCase().includes(k);});});
+    if(likely)sel.value=likely;
+    document.getElementById('box-batch').classList.add('loaded');document.getElementById('batch-file-name').textContent=file.name;document.getElementById('batch-file-desc').textContent=data.length+' rows loaded';
+  };reader.readAsArrayBuffer(file);
+}
+function clearBatch(){_batchFileData=[];document.getElementById('batch-input').value='';document.getElementById('batch-col-spec').innerHTML='<option value="">-- select column --</option>';document.getElementById('box-batch').classList.remove('loaded');document.getElementById('batch-file-name').textContent='SPEC list file';document.getElementById('batch-file-desc').textContent='Click to upload .xlsx, .xls or .csv';document.getElementById('batch-status').textContent='';document.getElementById('batch-status-text').textContent='';document.getElementById('bpb').style.width='0%';document.getElementById('tag-batch').textContent='0';document.getElementById('f-batch').value='';}
+function runBatch(){
+  var lines=[];
+  if(_batchMode==='excel'){var col=document.getElementById('batch-col-spec').value;if(!col){alert('Select the SPEC column first.');return;}if(!_batchFileData.length){alert('Upload a file first.');return;}lines=_batchFileData.map(function(r){return String(r[col]||'').trim();}).filter(Boolean);}
+  else{lines=document.getElementById('batch-input').value.trim().split('\n').filter(Boolean);}
+  if(!lines.length){alert('No SPEC lines found.');return;}
+  if(!S.index.pn||!Object.keys(S.index.pn).length){alert('Build the search index first.');return;}
+  document.getElementById('bpw').style.display='block';document.getElementById('bpb').style.width='0%';
+  var statusEl=document.getElementById(_batchMode==='excel'?'batch-status':'batch-status-text');statusEl.textContent='Processing '+lines.length+' lines...';
+  var all=[];var i=0;var grade=gradeFilter.batch;
+  function step(){
+    if(i>=lines.length){document.getElementById('bpw').style.display='none';statusEl.textContent='Done — '+all.length+' rows from '+lines.length+' queries';document.getElementById('tag-batch').textContent=lines.length;addToResults(all);switchTab('results');return;}
+    var chunk=Math.min(50,lines.length-i);
+    for(var j=0;j<chunk;j++){
+      var rawLine=lines[i+j].trim();
+      /* Pre-check: does this line look like a PN rather than a SPEC?
+         Test both original and space-collapsed form to catch "1mk 0402 X5106K" style */
+      var collapsed=rawLine.replace(/\s+/g,'');
+      var looksLikePN=/[A-Z0-9]MK[A-Z0-9]/i.test(rawLine)||   /* no-space: 1mk0402... */
+                      /[A-Z0-9]MK[A-Z0-9]/i.test(collapsed)||  /* spaced: 1mk 0402... */
+                      /^[A-Z]{2}\s+[0-9]/i.test(rawLine)||      /* series prefix: SS 1mk... */
+                      /^M[SCAB][A-Z0-9]/i.test(rawLine);        /* new PN: MSx... MCx... */
+      var parsed=looksLikePN?null:parseSpecLine(rawLine);
+      if(!parsed||(!parsed.volt&&!parsed.size&&!parsed.temp&&!parsed.cap&&!parsed.tol)){
+        /* No SPEC codes found — try as PN lookup (new PN, old PN, or series-prefix old PN) */
+        var pnQuery=collapsed.toUpperCase();       /* use space-collapsed form for index matching */
+        var normQ=normalizePN(pnQuery);            /* strips series prefix: "SS1MK0402..." -> "1MK0402..." */
+        var pnMatches=[];var seenPn={};
+        function collectEntry(e){
+          var key=(e.newPN||'')+'|'+(e.oldPN||'');if(seenPn[key])return;seenPn[key]=1;pnMatches.push(e);
+        }
+        /* Search new PN index */
+        Object.keys(S.index.pn||{}).forEach(function(k){
+          var e=S.index.pn[k];
+          if((e.newPN||'').indexOf(pnQuery)!==-1||(e.oldPN||'').indexOf(pnQuery)!==-1||
+             normQ&&(e.oldPN||'').indexOf(normQ)!==-1)collectEntry(e);
+        });
+        /* Search old PN index — bidirectional: key⊇query OR query⊇key (handles suffixes) */
+        Object.keys(S.index.pnByOld||{}).forEach(function(k){
+          (S.index.pnByOld[k]||[]).forEach(function(e){
+            var keyHasQuery  = k.indexOf(pnQuery)!==-1 || (normQ&&k.indexOf(normQ)!==-1);
+            var queryHasKey  = k.length>=6 && (pnQuery.indexOf(k)!==-1 || (normQ&&normQ.indexOf(k)!==-1));
+            var newPNMatch   = (e.newPN||'').indexOf(pnQuery)!==-1;
+            if(keyHasQuery||queryHasKey||newPNMatch)collectEntry(e);
+          });
+        });
+        if(pnMatches.length){
+          var best=pickBest(pnMatches,grade);
+          if(best){best.pattern='(PN: '+pnQuery+')';best.rawSpec=lines[i+j];all.push(best);}
+        } else if(normQ&&normQ!==pnQuery){
+          /* Last resort: normalised form didn't match either — push "not found" row */
+          all.push({pattern:'(PN: '+pnQuery+')',oldPN:normQ||pnQuery,newPN:'—',quality:'—',rec:'',
+            cd:null,cdCustPN:'',hist:null,histPN:'',histNote:'',best:null,bestSource:'not found',
+            moq:'',weight:'',countries:[],rawSpec:lines[i+j]});
+        }
+        continue;
+      }
+      var res=matchPattern(parsed.volt,parsed.size,parsed.temp,parsed.cap,parsed.tol,grade);
+      if(!res.matches.length){
+        all.push({pattern:res.pattern,oldPN:'—',newPN:'—',quality:'—',rec:'',cd:null,cdCustPN:'',hist:null,histPN:'',histNote:'',best:null,bestSource:'not found',moq:'',weight:'',countries:[],rawSpec:parsed.raw});
+      } else {
+        /* One recommendation per SPEC line */
+        var best=pickBest(res.matches,grade);
+        if(best){best.pattern=res.pattern;best.rawSpec=parsed.raw;all.push(best);}
+      }
+    }
+    i+=chunk;document.getElementById('bpb').style.width=Math.round(i/lines.length*100)+'%';setTimeout(step,0);
+  }step();
+}
+
+/* ============================================================ RESULTS MANAGEMENT ============================================================ */
+function addToResults(rows){rows.forEach(function(r){S.results.push(r);});renderAll();}
+function renderAll(){S.filtered=S.results.slice();renderTbody(S.filtered);updateCounts();}
+/* ============================================================ FILTER STATE ENGINE ============================================================ */
+var RF={grade:'ALL',rec:'ALL',warn:'ALL',price:'ALL'};
+var LF={grade:'ALL',rec:'ALL',warn:'ALL',price:'ALL'};
+
+function _matchFilters(r,F){
+  if(F.grade!=='ALL'){var q=r.quality||'—';
+    if(F.grade==='OLD'&&q!=='Old PN'&&q!=='—')return false;
+    if(F.grade!=='OLD'&&F.grade!=='OLD'&&q!==F.grade&&!(F.grade==='OLD'&&(q==='Old PN'||q==='—'))){}
+    if(F.grade==='MS'&&q!=='MS')return false;
+    if(F.grade==='MC'&&q!=='MC')return false;
+    if(F.grade==='MA'&&q!=='MA')return false;
+    if(F.grade==='OLD'&&q!=='Old PN'&&q!=='—')return false;
+  }
+  if(F.rec!=='ALL'){var rec=r.rec||'';
+    if(F.rec==='STD'&&rec!=='Standard')return false;
+    if(F.rec==='STD2'&&rec.indexOf('(open)')===-1)return false;
+    if(F.rec==='OTHER'&&(rec==='Standard'||rec.indexOf('(open)')!==-1))return false;
+  }
+  if(F.warn!=='ALL'){var w=r.warn||'';
+    if(F.warn==='NONE'&&w.trim())return false;
+    if(F.warn!=='NONE'&&w.indexOf(F.warn)===-1)return false;
+  }
+  if(F.price==='YES'&&r.best===null)return false;
+  if(F.price==='NO'&&r.best!==null)return false;
+  return true;
+}
+function toggleResultFilter(btn){
+  var fg=btn.getAttribute('data-fg'),fv=btn.getAttribute('data-fv');RF[fg]=fv;
+  document.querySelectorAll('#panel-results .fchip[data-fg="'+fg+'"]').forEach(function(b){b.className='fchip'+(b===btn?' on':'');});
+  filterResults();
+}
+function resetResultFilters(){
+  RF={grade:'ALL',rec:'ALL',warn:'ALL',price:'ALL'};
+  document.querySelectorAll('#panel-results .fchip').forEach(function(b){b.className='fchip'+(b.getAttribute('data-fv')==='ALL'?' on':'');});
+  document.getElementById('results-filter').value='';
+  filterResults();
+}
+function filterResults(){
+  var q=document.getElementById('results-filter').value.toLowerCase();
+  S.filtered=S.results.filter(function(r){
+    if(!_matchFilters(r,RF))return false;
+    if(!q)return true;
+    return((r.pattern||'')+' '+(r.oldPN||'')+' '+(r.newPN||'')+' '+r.bestSource+' '+(r.best||'')+' '+(r.moq||'')+' '+(r.countries||[]).join(' ')+' '+(r.histPN||'')+' '+(r.histNote||'')+' '+(r.rec||'')+' '+(r.warn||'')+' '+(r.replPN||'')).toLowerCase().includes(q);
+  });
+  renderTbody(S.filtered);
+}
+function renderTbody(rows){
+  document.getElementById('results-empty').style.display=rows.length?'none':'block';
+  var outer=document.getElementById('results-tbody-outer');
+  if(!rows.length){if(outer)outer.innerHTML='';return;}
+  var tbl='<div style="overflow-x:auto"><table class="rt"><thead><tr>'
+    +'<th style="min-width:80px">Pattern</th><th style="min-width:100px">Old PN</th>'
+    +'<th style="min-width:120px">New PN</th><th>Grade</th><th>Recommendation</th>'
+    +'<th style="min-width:130px">Price (Best / Quarterly / History)</th>'
+    +'<th>MOQ / Weight</th><th>Origin</th><th style="min-width:100px">Warning</th>'
+    +'</tr></thead><tbody>'+rows.map(rowHtml).join('')+'</tbody></table></div>';
+  if(outer)outer.innerHTML=tbl;
+  var cnt=document.getElementById('results-filter-count');
+  if(cnt)cnt.textContent=rows.length+' / '+S.results.length+' rows';
+}
+function updateCounts(){
+  var n=S.results.length;
+  document.getElementById('tag-results').textContent=n;
+  document.getElementById('r-total').textContent=n;
+  document.getElementById('r-matched').textContent=S.results.filter(function(r){return r.oldPN&&r.oldPN!=='—';}).length;
+  document.getElementById('r-priced').textContent=S.results.filter(function(r){return r.best!==null;}).length;
+  document.getElementById('r-warned').textContent=S.results.filter(function(r){return r.warn&&r.warn.trim();}).length;
+}
+function clearResults(){S.results=[];S.filtered=[];RF={grade:'ALL',rec:'ALL',warn:'ALL',price:'ALL'};if(document.getElementById('results-tbody-outer'))document.getElementById('results-tbody-outer').innerHTML='';document.getElementById('results-empty').style.display='block';updateCounts();}
+
+/* ── Lookup page filters ── */
+var _lookupRows=[];
+function toggleLookupFilter(btn){
+  var fg=btn.getAttribute('data-fg'),fv=btn.getAttribute('data-fv');LF[fg]=fv;
+  document.querySelectorAll('#lookup-filter-bar .fchip[data-fg="'+fg+'"]').forEach(function(b){b.className='fchip'+(b===btn?' on':'');});
+  _applyLookupFilter();
+}
+function resetLookupFilters(){
+  LF={grade:'ALL',rec:'ALL',warn:'ALL',price:'ALL'};
+  document.querySelectorAll('#lookup-filter-bar .fchip').forEach(function(b){b.className='fchip'+(b.getAttribute('data-fv')==='ALL'?' on':'');});
+  _applyLookupFilter();
+}
+function _applyLookupFilter(){
+  var filtered=_lookupRows.filter(function(r){return _matchFilters(r,LF);});
+  var cnt=document.getElementById('lookup-filter-count');if(cnt)cnt.textContent=filtered.length+' / '+_lookupRows.length+' results';
+  var div=document.getElementById('single-results');
+  if(!filtered.length){div.innerHTML='<div class="empty">No results match the current filters.</div>';return;}
+  div.innerHTML=renderTable(filtered);
+}
+function _showLookupResults(rows,label){
+  _lookupRows=rows;
+  var bar=document.getElementById('lookup-filter-bar');if(bar)bar.style.display=rows.length?'block':'none';
+  LF={grade:'ALL',rec:'ALL',warn:'ALL',price:'ALL'};
+  document.querySelectorAll('#lookup-filter-bar .fchip').forEach(function(b){b.className='fchip'+(b.getAttribute('data-fv')==='ALL'?' on':'');});
+  var div=document.getElementById('single-results');
+  if(label)div.innerHTML='<div style="margin-bottom:6px;font-size:12px;color:var(--tx3)">'+label+'</div>';
+  _applyLookupFilter();
+}
+
+/* ============================================================ CSV EXPORT ============================================================ */
+function exportCSV(){
+  if(!S.results.length){alert('No results to export.');return;}
+  var hdr=['Raw_SPEC','Pattern','Old_PN','New_PN','Grade','Recommendation','Warning','Replacement_PN','Best_Price','Best_Source','Quarterly_Price','Quarterly_CustPN','History_Price','History_Quoted_PN','History_Note','MOQ','Net_Weight','Country_of_Origin'];
+  var rows=S.results.map(function(r){return[r.rawSpec||'',r.pattern,r.oldPN||'',r.newPN||'',r.quality||'',r.rec||'',r.cd!==null?r.cd:'',r.cdCustPN||'',r.hist!==null?r.hist:'',r.histPN||'',r.histNote||'',r.best!==null?r.best:'',r.bestSource,r.moq||'',r.weight||'',(r.countries||[]).join('/')].map(function(v){return'"'+String(v).replace(/"/g,'""')+'"';}).join(',');});
+  dl(hdr.join(',')+'\n'+rows.join('\n'),'pn_results.csv');
+}
+function dl(csv,name){var blob=new Blob([csv],{type:'text/csv'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();}
+
+/* ============================================================ Quarterly BROWSER ============================================================ */
+var _cdFiltered=[];
+function renderCDBrowser(){
+  if(!S.cdData.length){document.getElementById('cd-browser-empty').style.display='block';return;}
+  var cdPN=document.getElementById('cd-col-pn').value;var cdPr=document.getElementById('cd-col-price').value;var cdCust=document.getElementById('cd-col-custpn').value;
+  var cols=Object.keys(S.cdData[0]||{});
+  /* Build thead */
+  document.getElementById('cd-browser-thead').innerHTML=cols.map(function(c){return'<th>'+c+'</th>';}).join('');
+  _cdFiltered=S.cdData.slice();
+  _renderCDTbody();
+  document.getElementById('cd-browser-empty').style.display='none';
+}
+function _renderCDTbody(){
+  var cols=Object.keys(S.cdData[0]||{});
+  var cdPN=document.getElementById('cd-col-pn').value;
+  var cdPr=document.getElementById('cd-col-price').value;
+  /* build thead with extra cols */
+  var extraHdrs='<th>MOQ</th><th>Net weight</th><th>Country of origin</th>';
+  document.getElementById('cd-browser-thead').innerHTML=cols.map(function(c){return'<th>'+c+'</th>';}).join('')+extraHdrs;
+  document.getElementById('cd-browser-tbody').innerHTML=_cdFiltered.map(function(row){
+    var pnKey=String(row[cdPN]||'').trim().toUpperCase();
+    var normKey=normalizePN(pnKey);
+    var pnIdx=S.index.pn||{};
+    var pnByOld=S.index.pnByOld||{};
+    /* Check new PN index, then old PN index (take first variant — all share same MOQ/weight) */
+    var pnEntry=pnIdx[pnKey]||pnIdx[normKey]||(pnByOld[pnKey]&&pnByOld[pnKey][0])||(pnByOld[normKey]&&pnByOld[normKey][0])||null;
+    var moq=pnEntry?pnEntry.moq:'—';
+    var wt=pnEntry?(pnEntry.weight?pnEntry.weight+' mg':'—'):'—';
+    var orig=[];
+    var origIdx=S.index.origin||{};
+    [pnKey,normKey].forEach(function(k){var list=origIdx[k];if(list)list.forEach(function(c){if(!orig.includes(c))orig.push(c);});});
+    var cooHtml=orig.length?'<span style="color:var(--tx1)">'+orig.join('/')+'</span>':'<span style="color:var(--tx3)">—</span>';
+    return'<tr>'+cols.map(function(c){
+      var v=String(row[c]||'');
+      if(c===cdPN)return'<td style="font-family:var(--mono);font-size:13px;font-weight:600;color:var(--txinfo);white-space:nowrap">'+v+'</td>';
+      if(c===cdPr){var pn=parseFloat(v);return'<td style="font-weight:600;color:var(--txsuc)">'+(isNaN(pn)?v:'$'+pn.toFixed(6))+'</td>';}
+      return'<td style="color:var(--tx2)">'+v+'</td>';
+    }).join('')+'<td style="white-space:nowrap;color:var(--tx2)">'+moq+'</td><td style="white-space:nowrap;color:var(--tx2)">'+wt+'</td><td>'+cooHtml+'</td></tr>';
+  }).join('');
+  document.getElementById('cd-browser-count').textContent=_cdFiltered.length.toLocaleString()+' / '+S.cdData.length.toLocaleString()+' rows';
+}
+var _cdGradeFilter='ANY';
+function setCDBrowserGrade(g,btn){
+  _cdGradeFilter=g;
+  ['any','ms','mc','ma','other'].forEach(function(x){
+    var b=document.getElementById('cd-grade-'+x);
+    if(b)b.className='grade-btn'+(x===g.toLowerCase()||('any'===x&&g==='ANY')?' active-any':'');
+  });
+  filterCDBrowser();
+}
+function filterCDBrowser(){
+  var q=document.getElementById('cd-filter').value.toLowerCase();
+  var opq=document.getElementById('cd-oldpn-filter').value.trim().toUpperCase();
+  var cdPN=document.getElementById('cd-col-pn').value;
+  _cdFiltered=S.cdData.filter(function(row){
+    /* text filter */
+    var textMatch=!q||Object.values(row).some(function(v){return String(v).toLowerCase().includes(q);});
+    if(!textMatch)return false;
+    /* old PN filter */
+    var rawPN=String(row[cdPN]||'').trim().toUpperCase();
+    var normPN=normalizePN(rawPN);
+    if(opq&&rawPN.indexOf(opq)===-1&&normPN.indexOf(opq)===-1)return false;
+    /* grade filter */
+    if(_cdGradeFilter!=='ANY'){
+      var pnIdx=S.index.pn||{};
+      var entry=pnIdx[rawPN]||pnIdx[normPN]||null;
+      var newPN=(entry?entry.newPN:rawPN)||'';
+      var prefix=newPN.substring(0,2).toUpperCase();
+      var isOther=prefix!=='MS'&&prefix!=='MC'&&prefix!=='MA';
+      if(_cdGradeFilter==='OTHER'&&!isOther)return false;
+      if(_cdGradeFilter!=='OTHER'&&prefix!==_cdGradeFilter)return false;
+    }
+    return true;
+  });
+  _renderCDTbody();
+}
+function exportCDBrowser(){if(!_cdFiltered.length){alert('No data.');return;}var cols=Object.keys(S.cdData[0]||{});var csv=[cols.join(',')].concat(_cdFiltered.map(function(row){return cols.map(function(c){return'"'+String(row[c]||'').replace(/"/g,'""')+'"';}).join(',');})).join('\n');dl(csv,'costdown_data.csv');}
+
+/* ============================================================ HISTORY BROWSER ============================================================ */
+var _histFiltered=[];
+function renderHistBrowser(){
+  if(!S.histData.length){document.getElementById('hist-browser-empty').style.display='block';return;}
+  var cols=Object.keys(S.histData[0]||{});
+  document.getElementById('hist-browser-thead').innerHTML=cols.map(function(c){return'<th>'+c+'</th>';}).join('');
+  _histFiltered=S.histData.slice();
+  _renderHistTbody();
+  document.getElementById('hist-browser-empty').style.display='none';
+}
+function _renderHistTbody(){
+  var cols=Object.keys(S.histData[0]||{});
+  var hPN=document.getElementById('hist-col-pn').value;var hPr=document.getElementById('hist-col-price').value;
+  /* build thead with extra cols */
+  var extraHdrs='<th>MOQ</th><th>Net weight</th><th>Country of origin</th>';
+  document.getElementById('hist-browser-thead').innerHTML=cols.map(function(c){return'<th>'+c+'</th>';}).join('')+extraHdrs;
+  document.getElementById('hist-browser-tbody').innerHTML=_histFiltered.map(function(row){
+    var rawPN=String(row[hPN]||'').trim().toUpperCase();
+    var normPN=normalizePN(rawPN);
+    var pnIdx=S.index.pn||{};
+    var pnByOld=S.index.pnByOld||{};
+    var pnEntry=pnIdx[rawPN]||pnIdx[normPN]||(pnByOld[rawPN]&&pnByOld[rawPN][0])||(pnByOld[normPN]&&pnByOld[normPN][0])||null;
+    var moq=pnEntry?pnEntry.moq:'—';
+    var wt=pnEntry?(pnEntry.weight?pnEntry.weight+' mg':'—'):'—';
+    var orig=[];
+    var origIdx=S.index.origin||{};
+    [rawPN,normPN].forEach(function(k){var list=origIdx[k];if(list)list.forEach(function(c){if(!orig.includes(c))orig.push(c);});});
+    var cooHtml=orig.length?'<span style="color:var(--tx1)">'+orig.join('/')+'</span>':'<span style="color:var(--tx3)">—</span>';
+    return'<tr>'+cols.map(function(c){
+      var v=String(row[c]||'');
+      if(c===hPN)return'<td style="font-family:var(--mono);font-size:13px;font-weight:600;color:var(--txinfo);white-space:nowrap">'+v+'</td>';
+      if(c===hPr){var pn=parseFloat(v);return'<td style="font-weight:600;color:var(--txwarn)">'+(isNaN(pn)?v:'$'+pn.toFixed(6))+'</td>';}
+      return'<td style="color:var(--tx2)">'+v+'</td>';
+    }).join('')+'<td style="white-space:nowrap;color:var(--tx2)">'+moq+'</td><td style="white-space:nowrap;color:var(--tx2)">'+wt+'</td><td>'+cooHtml+'</td></tr>';
+  }).join('');
+  document.getElementById('hist-browser-count').textContent=_histFiltered.length.toLocaleString()+' / '+S.histData.length.toLocaleString()+' rows';
+}
+var _histGradeFilter='ANY';
+function setHistBrowserGrade(g,btn){
+  _histGradeFilter=g;
+  ['any','ms','mc','ma','other'].forEach(function(x){
+    var b=document.getElementById('hist-grade-'+x);
+    if(b)b.className='grade-btn'+(x===g.toLowerCase()||('any'===x&&g==='ANY')?' active-any':'');
+  });
+  filterHistBrowser();
+}
+function filterHistBrowser(){
+  var q=document.getElementById('hist-filter').value.toLowerCase();
+  var opq=document.getElementById('hist-oldpn-filter').value.trim().toUpperCase();
+  var hPN=document.getElementById('hist-col-pn').value;
+  _histFiltered=S.histData.filter(function(row){
+    var textMatch=!q||Object.values(row).some(function(v){return String(v).toLowerCase().includes(q);});
+    if(!textMatch)return false;
+    var rawPN=String(row[hPN]||'').trim().toUpperCase();
+    var normPN=normalizePN(rawPN);
+    if(opq&&rawPN.indexOf(opq)===-1&&normPN.indexOf(opq)===-1)return false;
+    if(_histGradeFilter!=='ANY'){
+      var pnIdx=S.index.pn||{};
+      var entry=pnIdx[rawPN]||pnIdx[normPN]||null;
+      var newPN=(entry?entry.newPN:rawPN)||'';
+      var prefix=newPN.substring(0,2).toUpperCase();
+      var isOther=prefix!=='MS'&&prefix!=='MC'&&prefix!=='MA';
+      if(_histGradeFilter==='OTHER'&&!isOther)return false;
+      if(_histGradeFilter!=='OTHER'&&prefix!==_histGradeFilter)return false;
+    }
+    return true;
+  });
+  _renderHistTbody();
+}
+function exportHistBrowser(){if(!_histFiltered.length){alert('No data.');return;}var cols=Object.keys(S.histData[0]||{});var csv=[cols.join(',')].concat(_histFiltered.map(function(row){return cols.map(function(c){return'"'+String(row[c]||'').replace(/"/g,'""')+'"';}).join(',');})).join('\n');dl(csv,'history_data.csv');}
+
+function clearCDBrowser(){
+  document.getElementById('cd-filter').value='';
+  document.getElementById('cd-oldpn-filter').value='';
+  setCDBrowserGrade('ANY',document.getElementById('cd-grade-any'));
+}
+function clearHistBrowser(){
+  document.getElementById('hist-filter').value='';
+  document.getElementById('hist-oldpn-filter').value='';
+  setHistBrowserGrade('ANY',document.getElementById('hist-grade-any'));
+}
+
+/* ============================================================ PN MASTER BROWSER ============================================================ */
+var _pnmFiltered=[];
+var _pnmGradeFilter='ANY';
+
+function renderPNMaster(){
+  if(!S.pnData.length){document.getElementById('pnmaster-empty').style.display='block';return;}
+  var cols=Object.keys(S.pnData[0]||{});
+  document.getElementById('pnmaster-thead').innerHTML=cols.map(function(c){return'<th>'+c+'</th>';}).join('')+'<th>Country of origin</th>';
+  document.getElementById('tag-pnmaster').textContent=S.pnData.length;
+  _pnmFiltered=S.pnData.slice();
+  _renderPNMTbody();
+  document.getElementById('pnmaster-empty').style.display='none';
+}
+var _pnmPage=0;
+var PNM_PAGE_SIZE=200;
+function pnmPage(dir){
+  var maxPage=Math.max(0,Math.ceil(_pnmFiltered.length/PNM_PAGE_SIZE)-1);
+  _pnmPage=Math.max(0,Math.min(_pnmPage+dir,maxPage));
+  _renderPNMTbody();
+}
+function _renderPNMTbody(){
+  var cols=Object.keys(S.pnData[0]||{});
+  var cNew=document.getElementById('col-newpn').value;
+  var cOld=document.getElementById('col-oldpn').value;
+  var cRec=document.getElementById('col-rec').value;
+  var total=_pnmFiltered.length;
+  var maxPage=Math.max(0,Math.ceil(total/PNM_PAGE_SIZE)-1);
+  _pnmPage=Math.min(_pnmPage,maxPage);
+  var start=_pnmPage*PNM_PAGE_SIZE;
+  var pageRows=_pnmFiltered.slice(start,start+PNM_PAGE_SIZE);
+  var bar=document.getElementById('pnm-page-bar');
+  if(bar)bar.style.display=total>PNM_PAGE_SIZE?'flex':'none';
+  var pi=document.getElementById('pnm-page-info');
+  if(pi)pi.textContent='Page '+(_pnmPage+1)+' / '+(maxPage+1)+' (rows '+(start+1)+'–'+Math.min(start+PNM_PAGE_SIZE,total)+')';
+  var origIdx=S.index.origin||{};
+  document.getElementById('pnmaster-tbody').innerHTML=pageRows.map(function(row){
+    return'<tr>'+cols.map(function(c){
+      var v=String(row[c]==null?'':row[c]);
+      if(c===cNew){
+        var isP01=v.toUpperCase().endsWith('P01');
+        return'<td style="font-family:var(--mono);font-size:12px;font-weight:600;color:var(--txinfo);white-space:nowrap">'+v+(isP01?' <span class="badge b-na01">&#9650;</span>':'')+'</td>';
+      }
+      if(c===cOld)return'<td style="font-family:var(--mono);font-size:12px;color:var(--tx2);white-space:nowrap">'+v+'</td>';
+      if(c===cRec){
+        var rb=v==='Standard'?'<span class="badge b-std">&#9733;&#9733; Standard</span>':v.indexOf('(open)')!==-1?'<span class="badge b-std2">&#9733; '+v+'</span>':v?'<span class="badge b-na">'+v+'</span>':'';
+        return'<td>'+rb+'</td>';
+      }
+      return'<td style="color:var(--tx2)">'+v+'</td>';
+    }).join('')+'<td style="color:var(--tx1)">'+(function(){
+      var np=String(row[cNew]||'').trim().toUpperCase();
+      var op=String(row[cOld]||'').trim().toUpperCase();
+      var normOp=normalizePN(op);
+      var countries=[];
+      [np,op,normOp].forEach(function(k){var list=origIdx[k];if(list)list.forEach(function(c){if(!countries.includes(c))countries.push(c);});});
+      return countries.length?countries.join('/'):'—';
+    }())+'</td></tr>';
+  }).join('');
+  document.getElementById('pnmaster-count').textContent=total.toLocaleString()+' / '+S.pnData.length.toLocaleString()+' rows';
+}
+function setPNMasterGrade(g,btn){
+  _pnmGradeFilter=g;
+  ['any','ms','mc','ma','other'].forEach(function(x){
+    var b=document.getElementById('pnm-grade-'+x);
+    if(b)b.className='grade-btn'+(x===g.toLowerCase()||('any'===x&&g==='ANY')?' active-any':'');
+  });
+  filterPNMaster();
+}
+function filterPNMaster(){
+  var q=document.getElementById('pnmaster-filter').value.toLowerCase();
+  var cNew=document.getElementById('col-newpn').value;
+  _pnmFiltered=S.pnData.filter(function(row){
+    var textMatch=!q||Object.values(row).some(function(v){return String(v).toLowerCase().includes(q);});
+    if(!textMatch)return false;
+    if(_pnmGradeFilter!=='ANY'){
+      var np=String(row[cNew]||'').trim().toUpperCase();
+      var prefix=np.substring(0,2);
+      var isOldPN=/^[0-9][A-Z0-9]*MK/i.test(np)||/^[A-Z]{2}\s/i.test(np);
+      var isOther=prefix!=='MS'&&prefix!=='MC'&&prefix!=='MA';
+      if(_pnmGradeFilter==='OTHER'&&!isOther)return false;
+      if(_pnmGradeFilter==='OTHER'&&isOther)return true;
+      if(_pnmGradeFilter!=='OTHER'&&prefix!==_pnmGradeFilter)return false;
+    }
+    return true;
+  });
+  _pnmPage=0;
+  _renderPNMTbody();
+}
+function clearPNMaster(){
+  document.getElementById('pnmaster-filter').value='';
+  setPNMasterGrade('ANY',document.getElementById('pnm-grade-any'));
+}
+function exportPNMaster(){
+  if(!_pnmFiltered.length){alert('No data.');return;}
+  var cols=Object.keys(S.pnData[0]||{});
+  var csv=[cols.join(',')].concat(_pnmFiltered.map(function(row){
+    return cols.map(function(c){return'"'+String(row[c]==null?'':row[c]).replace(/"/g,'""')+'"';}).join(',');
+  })).join('\n');
+  dl(csv,'pn_master.csv');
+}
+
+/* ============================================================ TAB SWITCH ============================================================ */
+function switchTab(t){document.querySelectorAll('.tab').forEach(function(el){el.classList.remove('active');});document.querySelectorAll('.panel').forEach(function(el){el.classList.remove('active');});document.querySelector('[onclick="switchTab(\''+t+'\')"]').classList.add('active');document.getElementById('panel-'+t).classList.add('active');}
+
+/* ============================================================ DEMO DATA ============================================================ */
+function loadDemo(){
+  var sizes=['0402','0603','0805','1206'],temps=['X5','X7','B5','C0'],caps=['104','105','106','475','476'],tols=['K','M','J'],qs=['MS','MC','MA'],recs=['Standard','Standard (open)','','Standard'];
+  var originSets=[['Japan'],['Japan','China'],['China','Malaysia'],['Korea'],['Japan','Korea'],['China'],['Malaysia','China'],['Japan','China','Malaysia']];
+  var pnData=[],cdData=[],histData=[],originData=[];
+  for(var i=0;i<200;i++){
+    var v=['1','2','3','4'][i%4],s=sizes[i%4],t=temps[i%4],c=caps[i%5],tol=tols[i%3],q=qs[i%3],rec=recs[i%4];
+    var op=(v+'MK'+s+t+c+tol).toUpperCase();
+    var suffix=i%7===0?'P01':'AAAA';
+    var np=(q+'X'+v+s+t+c+tol).toUpperCase().replace(/[^A-Z0-9]/g,'').substring(0,12)+suffix;
+    pnData.push({'New PN':np,'Old PN':op,'MOQ':String([100,500,1000][i%3]),'Net Weight':((i%8+1)*0.1).toFixed(2)+'g','Recommendation':rec,'Warning Mark':(i%13===0?'Restriction A':i%17===0?'Restriction B':i%19===0?'Restriction C':''),'Replacement PN':((i%17===0||i%19===0)?np.slice(0,-4)+'BBBB':'')});
+  }
+  pnData.slice(0,80).forEach(function(r,i){cdData.push({'PN':r['Old PN'],'Price':(Math.random()*0.5+0.05).toFixed(6),'Customer PN':'CUST-'+String(i).padStart(4,'0'),'Quarter':'2025-Q1'});});
+  pnData.slice(50,180).forEach(function(r,i){var series=['SS','TG','HM'][i%3];var hPN=series+' '+r['Old PN'].substring(0,7)+' '+r['Old PN'].substring(7);for(var k=0;k<(i%3)+1;k++)histData.push({'PN':hPN,'Price':(Math.random()*0.6+0.02).toFixed(6),'Customer':['ACME','BetaTech','GammaSys'][k%3],'Date':'2024-Q'+((k%4)+1)});});
+  pnData.forEach(function(r,i){originSets[i%8].forEach(function(ct){originData.push({'PN':r['Old PN'],'Country':ct});});});
+  S.pnData=pnData;S.cdData=cdData;S.histData=histData;S.originData=originData;
+  document.getElementById('stat-pn').textContent=pnData.length;document.getElementById('stat-cd').textContent=cdData.length;document.getElementById('stat-hist').textContent=histData.length;document.getElementById('stat-origin').textContent=originData.length;
+  var defs={'col-newpn':'New PN','col-oldpn':'Old PN','col-moq':'MOQ','col-weight':'Net Weight','col-rec':'Recommendation','col-warn':'Warning Mark','col-replpn':'Replacement PN','cd-col-pn':'PN','cd-col-price':'Price','cd-col-custpn':'Customer PN','hist-col-pn':'PN','hist-col-price':'Price','hist-col-note':'Customer','org-col-pn':'PN','org-col-country':'Country'};
+  Object.keys(defs).forEach(function(id){var sel=document.getElementById(id);sel.innerHTML='<option value="'+defs[id]+'">'+defs[id]+'</option>';sel.value=defs[id];});
+  ['pn','cd','hist','origin'].forEach(function(t,i){var cnts=[pnData.length,cdData.length,histData.length,originData.length];var labs=['demo_pn_master.xlsx','demo_costdown.xlsx','demo_history.xlsx','demo_origin.xlsx'];var bx=document.getElementById('box-'+t);if(bx)bx.classList.add('loaded');document.getElementById(t+'-name').textContent=labs[i];document.getElementById(t+'-desc').textContent=cnts[i]+' rows loaded';});
+  buildIndex();flash('Demo loaded — try Single lookup, New PN lookup, or the Quarterly / History list tabs');
+}
+function loadBatchDemo(){document.getElementById('batch-input').value='10uF, 0402, 6.3V, ±10%, X5R\n4.7uF, 0603, 10V, 20%, X7R\n100nF, 0805, 25V, ±10%, C0G\n1µF, 1206, 16V, ±10%, B5';}
+
+/* ============================================================ INIT ============================================================ */
+window.addEventListener('DOMContentLoaded',function(){
+  renderHints();
+  var saved=loadSettings();if(saved)flash('Column settings restored from last session');
+  if(/[?&]demo=1/.test(location.search)){
+    /* Portfolio demo: fictional code reference so "By SPEC" lookup works without uploading files */
+    CR.voltage=[{code:'1',voltage:'6.3V',notes:'demo'},{code:'2',voltage:'10V',notes:'demo'},{code:'3',voltage:'16V',notes:'demo'},{code:'4',voltage:'25V',notes:'demo'}];
+    CR.size=[{code:'0402',eia:'0402',metric:'1005',lw:'1.0 x 0.5',notes:''},{code:'0603',eia:'0603',metric:'1608',lw:'1.6 x 0.8',notes:''},{code:'0805',eia:'0805',metric:'2012',lw:'2.0 x 1.25',notes:''},{code:'1206',eia:'1206',metric:'3216',lw:'3.2 x 1.6',notes:''}];
+    CR.temp=[{code:'X5',characteristic:'X5R',tempRange:'-55 to 85C',capChange:'±15%',ratedTemp:'85C',notes:''},{code:'X7',characteristic:'X7R',tempRange:'-55 to 125C',capChange:'±15%',ratedTemp:'125C',notes:''},{code:'B5',characteristic:'B/BJ',tempRange:'-25 to 85C',capChange:'±10%',ratedTemp:'85C',notes:''},{code:'C0',characteristic:'C0G/NP0',tempRange:'-55 to 125C',capChange:'±30ppm',ratedTemp:'125C',notes:''}];
+    CR.tolerance=[{code:'J',tolerance:'±5%',appliesTo:'',notes:''},{code:'K',tolerance:'±10%',appliesTo:'',notes:''},{code:'M',tolerance:'±20%',appliesTo:'',notes:''}];
+    VOLT_TABLE=CR.voltage.map(function(r){return{code:r.code,v:r.voltage};});
+    SIZE_TABLE=CR.size.map(function(r){return{code:r.code,eia:r.eia,eiaAliases:[r.eia],dim:r.lw};});
+    TEMP_TABLE=CR.temp.map(function(r){var al=r.characteristic.toUpperCase().split('/');return{code:r.code,char:r.characteristic,aliases:al,range:r.tempRange,tol:r.capChange};});
+    TOL_TABLE=CR.tolerance.map(function(r){return{code:r.code,t:r.tolerance,tolAliases:[r.tolerance.replace(/[±%\s]/g,'')]};});
+    renderHints();
+    var cs=document.getElementById('coderef-status');if(cs)cs.textContent='Demo code reference loaded (fictional sample codes)';
+    loadDemo();
+  }
+});
+</script>
+</body>
+</html>

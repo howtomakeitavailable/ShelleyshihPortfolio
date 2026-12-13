@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>BoomAlbum — 作品集示範版（本機示範資料）</title>
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      /* These styles make the body full-height */
+      html,
+      body {
+        height: 100%;
+      }
+      /* These styles disable body scrolling if you are using <ScrollView> */
+      body {
+        overflow: hidden;
+      }
+      /* These styles make the root element full-height */
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  <link rel="icon" href="./favicon.ico"/><script>
+// Portfolio sandbox: opaque origin, so fall back to in-memory storage.
+(function () {
+  try { window.localStorage.getItem('x'); } catch (e) {
+    var m = {};
+    var s = { getItem: function (k) { return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null; },
+      setItem: function (k, v) { m[k] = String(v); }, removeItem: function (k) { delete m[k]; },
+      clear: function () { m = {}; }, key: function (i) { return Object.keys(m)[i] || null; },
+      get length() { return Object.keys(m).length; } };
+    try { Object.defineProperty(window, 'localStorage', { value: s, configurable: true }); } catch (e2) {}
+    try { Object.defineProperty(window, 'sessionStorage', { value: s, configurable: true }); } catch (e2) {}
+  }
+})();// Portfolio demo: work out the folder this demo is served from, so routing and chunk loading
+// do not depend on a fixed deployment path.
+(function () {
+  var p = location.pathname.replace(/[^/]*\.html$/, '');
+  if (p !== location.pathname) history.replaceState(null, '', p + location.search + location.hash);
+  window.__BOOM_BASE__ = p.replace(/\/$/, '');
+})();</script>
+</head>
+
+  <body>
+    <!-- Use static rendering with Expo Router to support running without JavaScript. -->
+    <noscript> You need to enable JavaScript to run this app. </noscript>
+    <!-- The root element for your Expo app. -->
+    <div id="root"></div>
+  <script src="./_expo/static/js/web/__expo-metro-runtime-58e8f654586b3f72ac39054d221562bd.js" defer></script><script src="./_expo/static/js/web/__common-f188080eefe198e1ceb851acf4e5b0c0.js" defer></script><script src="./_expo/static/js/web/entry-902e9971486cb385dd26a00a2cf6bc66.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+# 白名單模式：先排除根目錄的所有東西，再逐一放行要上線的檔案。
+# 這樣以後就算資料夾裡又多了素材或原始碼，也不會不小心公開。
+#
+# 永遠不得公開（AGENTS.md「原始素材說明」）：
+#   CV.pdf、KH SHIH_Portfolio.pdf、Cases.docx、PN_Dashboard/、
+#   boomalbum-v2/、旅遊計畫/、團訂飲料助手-…/ 與各個 .zip（可能含 API 金鑰）
+/*
+
+# 網站本體（AGENTS.md 1.1 的四個檔案）
+!/index.html
+!/style.css
+!/app.js
+!/resume-data.js
+
+# 靜態資產與案例 Demo
+!/favicon.svg
+!/assets/
+!/demos/
+
+# GitHub Pages 設定：讓 _expo 這類底線開頭的資料夾也能被發布
+!/.nojekyll
+
+# 專案文件與開發工具（不影響網站，留著方便日後維護）
+!/.gitignore
+!/AGENTS.md
+!/上線步驟.md
+!/tools/
+!/預覽網站.cmd
+
+# 就算在放行的資料夾裡，也不收這些
+.DS_Store
+Thumbs.db
+*.zip
+.env*
+node_modules/
