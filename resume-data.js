@@ -81,7 +81,8 @@ const RESUME_DATA = Object.freeze({
     skills: "能力與應用",
     education: "學歷與課外活動",
     faq: "常見問題",
-    contact: "聯絡方式"
+    contact: "聯絡方式",
+    lookingFor: "Looking For｜目前尋求職位"
   },
 
   profile: {
@@ -93,6 +94,12 @@ const RESUME_DATA = Object.freeze({
       "臺大歷史系畢業，現任電子元件業務",
       "自製 AI 報價工具：6 個資料來源 → 1 個畫面",
       "下一步：學會用證據做設計"
+    ],
+    lookingFor: [            // 目前尋求的職位方向；每列 label＋value
+      { label: "職位", value: "UX 設計師、服務設計師" },
+      { label: "團隊", value: "重視使用者研究的產品團隊" },
+      { label: "地點", value: "臺北市" },
+      { label: "帶來", value: "業務第一線經驗，能自己做出原型" }
     ],
     links: [
       { label: "Email", url: "mailto:shelley.shih0509@gmail.com", display: "shelley.shih0509@gmail.com" },

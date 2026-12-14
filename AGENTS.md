@@ -103,6 +103,9 @@ const RESUME_DATA = Object.freeze({
     role: "",             // 例如「資深產品設計師」
     location: "",         // 最多到城市層級
     summary: [""],        // 白話自我介紹，每個元素一個列點
+    lookingFor: [         // 選填：自我介紹下方的「目前尋求職位」
+      { label: "", value: "" }
+    ],
     links: [              // 僅限公開連結；display 為選填顯示文字
       { label: "Email",    url: "mailto:...", display: "" },
       { label: "LinkedIn", url: "https://..." },
@@ -111,7 +114,7 @@ const RESUME_DATA = Object.freeze({
   },
   sections: {             // 各區塊標題
     highlights: "", projects: "", experience: "", skills: "",
-    education: "", faq: "", contact: ""
+    education: "", faq: "", contact: "", lookingFor: ""
   },
   highlights: [           // 量化亮點，每項都要有評估依據
     { value: "", unit: "", label: "", context: "" }
@@ -239,7 +242,7 @@ const RESUME_DATA = Object.freeze({
 
 ### 2.3b 精簡列點（每個區塊 50 字內）
 
-- 畫面上每個獨立的文字區塊（自我介紹、各案例的 Problem／Action／Result 說明／還沒做到的事／回顧、Demo 說明、每段經歷、每列技能、每題 FAQ）**合計少於 50 字**（不計空白）。
+- 畫面上每個獨立的文字區塊（自我介紹、目前尋求職位、各案例的 Problem／Action／Result 說明／還沒做到的事／回顧、Demo 說明、每段經歷、每列技能、每題 FAQ）**合計少於 50 字**（不計空白）。
 - 超過一句話的內容一律寫成陣列，由 `app.js` 顯示為列點；每點只講一件事。
 - 精簡時優先保留：數字、證據標示、取捨理由、限制。
 
@@ -516,3 +519,4 @@ function escapeHTML(str) {
 | 2026-12-13 | 新增 `.gitignore`（白名單模式，只放行網站檔案、`demos/`、`assets/` 與專案文件）、`.nojekyll`、`favicon.svg`、`上線步驟.md` | 準備以 GitHub Pages 公開；免費方案的儲存庫必須公開，原始素材與 App 原始碼不得進入儲存庫；`.nojekyll` 讓 `_expo/` 資料夾能被發布 |
 | 2026-12-13 | 新增 2.3b「精簡列點」：每個文字區塊少於 50 字、多句內容改為陣列列點；Schema 的 `profile.summary`、`projects[].problem`、`reflection`、`faq[].a` 可為陣列；`experience[].summary` 併入 `achievements` | 使用者回饋整體文字太多，招募者需要快速掃讀 |
 | 2026-12-13 | 案例順序改為代表作（PN、團訂飲料、妹妹作品集）→ 次要（互動小說、BoomAlbum）→ 旅遊記帳、招募系統；新增 `demos/travel-planner/`（Android 原型線框圖與使用流程的 SVG 瀏覽頁，純 CSS 切換、無腳本） | 旅遊記帳 App 無法在瀏覽器執行，改以線框圖呈現；SVG 已確認無腳本與外部連結 |
+| 2026-12-14 | 新增 `profile.lookingFor` 與 `sections.lookingFor`：自我介紹下方顯示「目前尋求職位」線框小卡 | 讓招募者一眼看到應徵方向 |

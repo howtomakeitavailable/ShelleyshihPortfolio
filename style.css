@@ -721,6 +721,7 @@ main:focus { outline: none; }
   [data-page-layout="sidebar"] .page__aside .hero__title { font-size: var(--fs-xl); }
   [data-page-layout="sidebar"] .page__aside .hero__alt { margin-top: calc(-1 * var(--space-2)); }
   [data-page-layout="sidebar"] .page__aside .hero__summary { grid-column: 1 / -1; font-size: var(--fs-sm); }
+  [data-page-layout="sidebar"] .page__aside .hero__looking { grid-column: 1 / -1; font-size: var(--fs-sm); padding: var(--space-3); }
   [data-page-layout="sidebar"] .hero__skills { display: grid; }
   [data-page-layout="sidebar"] .page__aside .section { padding: var(--space-4) 0 0; }
   [data-page-layout="sidebar"] .page__aside .section__head { margin-bottom: var(--space-3); }
@@ -765,7 +766,8 @@ main:focus { outline: none; }
     backdrop-filter: var(--glass-filter);
   }
   [data-page-layout="bento-page"] .page .hero { align-content: start; }
-  [data-page-layout="bento-page"] .hero__summary { grid-column: 1 / -1; }
+  [data-page-layout="bento-page"] .hero__summary,
+  [data-page-layout="bento-page"] .hero__looking { grid-column: 1 / -1; }
   [data-page-layout="bento-page"] .section__head { margin-bottom: var(--space-4); }
   [data-page-layout="bento-page"] #projects,
   [data-page-layout="bento-page"] #skills,
@@ -833,6 +835,28 @@ main:focus { outline: none; }
   color: var(--text);
 }
 .hero__summary.bullets { gap: var(--space-1); }
+/* 目前尋求職位：自我介紹下方的線框小卡 */
+.hero__looking {
+  grid-column: 1 / span 8;
+  border: var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: var(--glass-filter);
+  padding: var(--space-3) var(--space-4);
+}
+.hero__looking-title {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: var(--space-2);
+}
+.hero__looking-list { display: grid; gap: var(--space-1); margin: 0; }
+.hero__looking-row { display: grid; grid-template-columns: 3em minmax(0, 1fr); gap: var(--space-3); }
+.hero__looking-row dt { font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--text-muted); padding-top: 0.15em; }
+.hero__looking-row dd { margin: 0; color: var(--text); }
 .hero__links {
   grid-column: 1 / -1;
   display: flex;
@@ -1327,7 +1351,7 @@ main:focus { outline: none; }
   .highlight-grid { grid-template-columns: repeat(2, 1fr); }
   .highlight:nth-child(3) { border-left: 0; }
   .highlight:nth-child(n + 3) { border-top: var(--line); }
-  .hero__summary { grid-column: 1 / -1; }
+  .hero__summary, .hero__looking { grid-column: 1 / -1; }
 }
 
 @media (max-width: 640px) {

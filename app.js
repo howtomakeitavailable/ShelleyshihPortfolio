@@ -270,6 +270,20 @@
     if (btn) btn.addEventListener("click", function () { theme.toggle(data.ui); });
   }
 
+  // 自我介紹下方的「目前尋求職位」；沒有資料就不顯示
+  function renderLookingFor(items, title) {
+    if (!Array.isArray(items) || !items.length) return null;
+    return el("div", { className: "hero__looking" }, [
+      el("h2", { className: "hero__looking-title" }, title),
+      el("dl", { className: "hero__looking-list" }, items.map(function (item) {
+        return el("div", { className: "hero__looking-row" }, [
+          el("dt", null, item.label),
+          el("dd", null, item.value)
+        ]);
+      }))
+    ]);
+  }
+
   function renderHero(data) {
     const p = data.profile;
     mount("#top", [
@@ -281,6 +295,7 @@
       p.altName ? el("p", { className: "hero__alt" }, p.altName) : null,
       el("p", { className: "hero__role" }, p.role),
       textBlock(p.summary, "hero__summary"),
+      renderLookingFor(p.lookingFor, data.sections.lookingFor),
       // 名片式版面才顯示的技能標籤（顯示與否由 style.css 依 data-page-layout 決定）
       data.skills && data.skills.length ? el("div", { className: "hero__skills" }, [
         el("p", { className: "hero__skills-label" }, data.ui.heroSkillsLabel),
