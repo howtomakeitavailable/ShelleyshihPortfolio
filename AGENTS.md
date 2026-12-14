@@ -102,8 +102,9 @@ const RESUME_DATA = Object.freeze({
     altName: "",          // 選填：其他寫法的姓名
     role: "",             // 例如「資深產品設計師」
     location: "",         // 最多到城市層級
-    summary: [""],        // 白話自我介紹，每個元素一個列點
-    lookingFor: [         // 選填：自我介紹下方的「目前尋求職位」
+    languagesShort: "",   // 選填：Hero 的語言標籤，例如 "ZH / EN / JA"
+    summary: [""],        // 白話自我介紹；字串為段落，陣列為列點
+    lookingFor: [         // 選填：OPEN TO WORK 小卡；value 可為字串或陣列（每個元素一行）
       { label: "", value: "" }
     ],
     links: [              // 僅限公開連結；display 為選填顯示文字
@@ -520,3 +521,4 @@ function escapeHTML(str) {
 | 2026-12-13 | 新增 2.3b「精簡列點」：每個文字區塊少於 50 字、多句內容改為陣列列點；Schema 的 `profile.summary`、`projects[].problem`、`reflection`、`faq[].a` 可為陣列；`experience[].summary` 併入 `achievements` | 使用者回饋整體文字太多，招募者需要快速掃讀 |
 | 2026-12-13 | 案例順序改為代表作（PN、團訂飲料、妹妹作品集）→ 次要（互動小說、BoomAlbum）→ 旅遊記帳、招募系統；新增 `demos/travel-planner/`（Android 原型線框圖與使用流程的 SVG 瀏覽頁，純 CSS 切換、無腳本） | 旅遊記帳 App 無法在瀏覽器執行，改以線框圖呈現；SVG 已確認無腳本與外部連結 |
 | 2026-12-14 | 新增 `profile.lookingFor` 與 `sections.lookingFor`：自我介紹下方顯示「目前尋求職位」線框小卡 | 讓招募者一眼看到應徵方向 |
+| 2026-12-14 | Hero 改為使用者提供的文案：`h1` 顯示「中文名＋英文名」、新增 `profile.languagesShort`、CONTACT 小卡（寄送 Email／複製位址，`ui.contactCardTitle` 等）、OPEN TO WORK 小卡；Hero 的 Email／LinkedIn 按鈕移除（LinkedIn 仍在頁尾）。**2.3b 例外**：`profile.summary` 依使用者原文保留為一段約 190 字的段落 | 使用者明確提供自我介紹全文與三個區塊的內容 |

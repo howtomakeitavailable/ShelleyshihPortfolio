@@ -270,31 +270,79 @@
     if (btn) btn.addEventListener("click", function () { theme.toggle(data.ui); });
   }
 
-  // 自我介紹下方的「目前尋求職位」；沒有資料就不顯示
+  // OPEN TO WORK：value 可為字串或陣列（陣列每個元素一行）；沒有資料就不顯示
   function renderLookingFor(items, title) {
     if (!Array.isArray(items) || !items.length) return null;
-    return el("div", { className: "hero__looking" }, [
-      el("h2", { className: "hero__looking-title" }, title),
+    return el("div", { className: "hero__card hero__looking" }, [
+      el("h2", { className: "hero__card-title" }, title),
       el("dl", { className: "hero__looking-list" }, items.map(function (item) {
-        return el("div", { className: "hero__looking-row" }, [
-          el("dt", null, item.label),
-          el("dd", null, item.value)
-        ]);
+        const lines = [].concat(item.value).map(function (v) {
+          return el("span", { className: "hero__looking-line" }, v);
+        });
+        return el("div", { className: "hero__looking-row" }, [el("dt", null, item.label), el("dd", null, lines)]);
       }))
+    ]);
+  }
+
+  /** 複製文字：可用剪貼簿 API 時直接複製；否則選取文字讓使用者按 Ctrl+C */
+  function copyText(text, fallbackNode, onDone) {
+    const selectNode = function () {
+      const range = document.createRange();
+      range.selectNodeContents(fallbackNode);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      let copied = false;
+      try { copied = document.execCommand("copy"); } catch (_) { copied = false; }
+      onDone(copied);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { onDone(true); }, selectNode);
+    } else {
+      selectNode();
+    }
+  }
+
+  // CONTACT 小卡：取 profile.links 中第一個 mailto: 連結
+  function renderContactCard(links, ui) {
+    const mail = (links || []).find(function (l) { return /^mailto:/i.test(l.url); });
+    const send = mail ? createLink(mail.url, ui.sendEmail, "btn btn--primary") : null;
+    if (!send) return null;
+    const address = mail.display || mail.url.replace(/^mailto:/i, "");
+    const addressNode = el("p", { className: "hero__contact-address" }, address);
+    const status = el("span", { className: "hero__contact-status", "aria-live": "polite" });
+    const copyBtn = el("button", { className: "btn", type: "button" }, ui.copyEmail);
+    let timer = null;
+    copyBtn.addEventListener("click", function () {
+      copyText(address, addressNode, function (ok) {
+        status.textContent = ok ? ui.copyDone : ui.copyManual;
+        clearTimeout(timer);
+        timer = setTimeout(function () { status.textContent = ""; }, 2500);
+      });
+    });
+    return el("div", { className: "hero__card hero__contact" }, [
+      el("h2", { className: "hero__card-title" }, ui.contactCardTitle),
+      el("p", { className: "hero__contact-label" }, ui.contactEmailLabel),
+      addressNode,
+      el("div", { className: "hero__contact-actions" }, [send, copyBtn, status])
     ]);
   }
 
   function renderHero(data) {
     const p = data.profile;
+    const langTags = p.languagesShort ? [p.languagesShort] : data.languages;
     mount("#top", [
-      el("div", { className: "hero__meta" }, [
-        el("span", { className: "tag" }, p.location),
-        data.languages.map(function (lang) { return el("span", { className: "tag" }, lang); })
-      ].flat()),
-      el("h1", { className: "hero__title", id: "hero-title" }, p.name),
-      p.altName ? el("p", { className: "hero__alt" }, p.altName) : null,
+      el("div", { className: "hero__meta" }, [p.location].concat(langTags).map(function (text) {
+        return el("span", { className: "tag" }, text);
+      })),
+      el("h1", { className: "hero__title", id: "hero-title" }, [
+        p.altName ? el("span", { className: "hero__title-alt" }, p.altName) : null,
+        p.altName ? " " : null,
+        p.name
+      ]),
       el("p", { className: "hero__role" }, p.role),
       textBlock(p.summary, "hero__summary"),
+      renderContactCard(p.links, data.ui),
       renderLookingFor(p.lookingFor, data.sections.lookingFor),
       // 名片式版面才顯示的技能標籤（顯示與否由 style.css 依 data-page-layout 決定）
       data.skills && data.skills.length ? el("div", { className: "hero__skills" }, [
@@ -302,14 +350,9 @@
         el("ul", { className: "tag-list" }, data.skills.map(function (s) {
           return el("li", null, el("span", { className: "tag" }, s.name));
         }))
-      ]) : null,
-      el("ul", { className: "hero__links" }, p.links.map(function (link) {
-        const a = createLink(link.url, link.display || link.label, "btn btn--primary");
-        return a ? el("li", null, a) : null;
-      }))
+      ]) : null
     ]);
   }
-
   function renderHighlights(data) {
     mount("#highlights", [
       sectionHead("highlights", "01", data.sections.highlights),

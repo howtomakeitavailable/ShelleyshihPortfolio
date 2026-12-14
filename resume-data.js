@@ -38,6 +38,12 @@ const RESUME_DATA = Object.freeze({
       { id: "bento-page", label: "多欄 Bento 矩陣" }
     ],
     heroSkillsLabel: "技能",
+    contactCardTitle: "CONTACT",
+    contactEmailLabel: "Email",
+    sendEmail: "寄送 Email",
+    copyEmail: "複製位址",
+    copyDone: "已複製",
+    copyManual: "已選取，請按 Ctrl+C 複製",
     parProblem: "Problem",
     parAction: "Action",
     parResult: "Result",
@@ -82,24 +88,19 @@ const RESUME_DATA = Object.freeze({
     education: "學歷與課外活動",
     faq: "常見問題",
     contact: "聯絡方式",
-    lookingFor: "Looking For｜目前尋求職位"
+    lookingFor: "OPEN TO WORK"
   },
 
   profile: {
-    name: "Shelley Shih",
+    name: "Shelley SHIH",
     altName: "石愷萱",
-    role: "使用者體驗與服務設計",
-    location: "臺北市",
-    summary: [
-      "臺大歷史系畢業，現任電子元件業務",
-      "自製 AI 報價工具：6 個資料來源 → 1 個畫面",
-      "下一步：學會用證據做設計"
-    ],
-    lookingFor: [            // 目前尋求的職位方向；每列 label＋value
-      { label: "職位", value: "UX 設計師、服務設計師" },
-      { label: "團隊", value: "重視使用者研究的產品團隊" },
-      { label: "地點", value: "臺北市" },
-      { label: "帶來", value: "業務第一線經驗，能自己做出原型" }
+    role: "跨語境資訊梳理 × 數位工具產品設計實踐者",
+    location: "Taipei, Taiwan",
+    languagesShort: "ZH / EN / JA",
+    summary: "畢業於國立臺灣大學歷史學系（輔修日本語文學系），曾赴日本關西大學交換一年，具備中、英、日三語溝通與跨國團隊協作經驗。擅長從日常工作流程與生活使用斷點中發現問題，將複雜資訊重新拆解為結構清楚的資訊架構（IA）與互動流程，並運用 HTML / CSS / JavaScript、Motiff、Google AI Studio 與 AI 協作開發，把抽象構想落地為可實際操作的數位產品與工具。",
+    lookingFor: [            // OPEN TO WORK；value 可為字串或陣列（陣列每個元素一行）
+      { label: "目前專注領域", value: "工作流程優化、資訊架構（IA）設計、AI 輔助快速原型開發" },
+      { label: "尋求職位目標", value: ["Product Designer / UX Designer / 數位產品企劃", "臺北・可全職或專案協作"] }
     ],
     links: [
       { label: "Email", url: "mailto:shelley.shih0509@gmail.com", display: "shelley.shih0509@gmail.com" },
